@@ -122,13 +122,13 @@
 | `DEFEAT_MODE` | `[Extended Options]` | Integer | `0` | Критерий поражения в битве (0 — любое отступление, 1 — если в секторе остался потревоженный враг, 2 — если отступившие не были шпионами, 3 — если погиб наемник, 4 — гибель отряда). |
 | `EXTRA_ITEMS` | `[Extended Options]` | Boolean | `TRUE` | Разрешает генерацию дополнительных предметов в тайниках. |
 | `SHOW_ITEM_CRAFT_INFO` | `[Extended Options]` | Boolean | `FALSE` | Отображает доступные рецепты крафта и объединения в контекстной подсказке предмета. |
-| `PRISONER_RANSOM_MONEY_ADMIN` | `[Strategic Gameplay Settings]` | Integer | `100` | Базовая сумма выкупа за плененного администратора ($). |
-| `PRISONER_RANSOM_MONEY_REGULAR` | `[Strategic Gameplay Settings]` | Integer | `200` | Базовая сумма выкупа за плененного регулярного солдата ($). |
-| `PRISONER_RANSOM_MONEY_ELITE` | `[Strategic Gameplay Settings]` | Integer | `300` | Базовая сумма выкупа за элитного бойца Дейдраны ($). |
-| `PRISONER_RANSOM_MONEY_OFFICER` | `[Strategic Gameplay Settings]` | Integer | `500` | Базовая сумма выкупа за плененного офицера ($). |
+| `PRISONER_RANSOM_MONEY_ADMIN` | `[Strategic Gameplay Settings]` | Integer | `100` | Базовая сумма выкупа за плененного администратора (\$). |
+| `PRISONER_RANSOM_MONEY_REGULAR` | `[Strategic Gameplay Settings]` | Integer | `200` | Базовая сумма выкупа за плененного регулярного солдата (\$). |
+| `PRISONER_RANSOM_MONEY_ELITE` | `[Strategic Gameplay Settings]` | Integer | `300` | Базовая сумма выкупа за элитного бойца Дейдраны (\$). |
+| `PRISONER_RANSOM_MONEY_OFFICER` | `[Strategic Gameplay Settings]` | Integer | `500` | Базовая сумма выкупа за плененного офицера (\$). |
 | `PRISONER_RANSOM_PROGRESS_COEFFICIENT` | `[Strategic Gameplay Settings]` | Float | `1.0` | Коэффициент роста стоимости выкупа пленных по мере развития кампании (0.0..10.0). |
 | `IMP_SHOP_COOLNESS` | `[Recruitment Settings]` | Integer | `0` | Ограничение максимальной крутости предметов в магазине снаряжения IMP (0 — стандарт). |
-| `IMP_SHOP_GEAR_BUDGET` | `[Recruitment Settings]` | Integer | `5000` | Стартовый денежный бюджет на закупку экипировки персонажа IMP в ноутбуке ($). |
+| `IMP_SHOP_GEAR_BUDGET` | `[Recruitment Settings]` | Integer | `5000` | Стартовый денежный бюджет на закупку экипировки персонажа IMP в ноутбуке (\$). |
 | `HOURLY_QUEST_UPDATE_MODE` | `[Script Settings]` | Integer | `0` | Режим ежечасного обновления квестов (0 — только C++, 1 — смешанный, 2 — только Lua). |
 
 #### Отладка и расширенные подсказки
