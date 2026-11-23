@@ -40,3 +40,13 @@
 
 ### Разработка и моддинг
 * [[Руководство мододела|Руководство-мододела]]
+
+---
+
+### Сообщество и ресурсы
+* [VK: Ja2+AI](https://vk.ru/ja2ai)
+* [YouTube: @Seven_FM](https://www.youtube.com/@Seven_FM)
+* [Форум: Ja2+AI](http://forum.ja2.su/cgi-bin/yabb/YaBB.pl?board=ja2v113;action=display;num=1466672499)
+* [Форум: Сборки+Моды](http://forum.ja2.su/cgi-bin/yabb/YaBB.pl?board=ja2v113;action=display;num=1411964565)
+* [Форум: Раздел 1.13](http://forum.ja2.su/cgi-bin/yabb/YaBB.pl?board=ja2v113)
+* [Bear's Pit: Ja2+AI](https://www.thepit.ja-galaxy-forum.com/index.php?t=msg&goto=354877&)
