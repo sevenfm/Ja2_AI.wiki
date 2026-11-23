@@ -97,7 +97,7 @@
 | `VOLUME_SSA` | `[Extended Options]` | Integer | `25` | Громкость фоновых звуков сектора SSA (25..127). |
 | `ENABLE_TA` | `[Extended Options]` | Boolean | `FALSE` | Включает фоновое потрескивание огня при наличии пожара на экране (`Ambient\fire.ogg`). |
 | `VOLUME_TA` | `[Extended Options]` | Integer | `25` | Громкость звука огня TA (25..127). |
-| `NWSS` | `[Extended Options]` | Boolean | `FALSE` | Активирует альтернативную высококачественную звуковую систему оружия (*New Weapon Sound System*). |
+| `NWSS` | `[Extended Options]` | Boolean | `FALSE` | Активирует [[новую модульную звуковую систему оружия|Новая-система-звуков-оружия-NWSS]] (*New Weapon Sound System*). |
 | `ROOF_SHADOWS` | `[Extended Options]` | Boolean | `TRUE` | Затемняет клетки под крышами и внутри комнат для создания визуальной глубины. |
 | `NIGHT_SHADOWS` | `[Extended Options]` | Boolean | `FALSE` | Включает отображение динамических теней в темное время суток. |
 | `WHITE_NIGHTS` | `[Extended Options]` | Boolean | `FALSE` | Делает ночные сектора визуально светлее для комфортной игры без сильного напряжения зрения. |
