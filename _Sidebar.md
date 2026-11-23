@@ -46,7 +46,10 @@
 ### Сообщество и ресурсы
 * [VK: Ja2+AI](https://vk.ru/ja2ai)
 * [YouTube: @Seven_FM](https://www.youtube.com/@Seven_FM)
+* [Хранилище сборок Seven](https://disk.yandex.ru/d/Fj_B0WEKNjRQJ)
 * [Форум: Ja2+AI](http://forum.ja2.su/cgi-bin/yabb/YaBB.pl?board=ja2v113;action=display;num=1466672499)
 * [Форум: Сборки+Моды](http://forum.ja2.su/cgi-bin/yabb/YaBB.pl?board=ja2v113;action=display;num=1411964565)
 * [Форум: Раздел 1.13](http://forum.ja2.su/cgi-bin/yabb/YaBB.pl?board=ja2v113)
+* [Архив модов 1.13 (RCS-RDS)](https://storage.rcs-rds.ro/links/4729f8d6-f44b-42b7-aa3e-e0ddc6deead6)
+* [GitHub: 1.13 Unstable](https://github.com/1dot13)
 * [Bear's Pit: Ja2+AI](https://www.thepit.ja-galaxy-forum.com/index.php?t=msg&goto=354877&)
