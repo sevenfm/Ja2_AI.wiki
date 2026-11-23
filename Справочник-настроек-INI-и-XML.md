@@ -156,7 +156,7 @@
 | `AI_SNIPER_RESTRICT_TO_ELITE`<br>`AI_SNIPER_MIN_RANGE`<br>`AI_SNIPER_CHANCE`<br>`AI_SNIPER_CHANCE_WITH_SR` | `[Tactical Gameplay Settings]` | **Закомментированы** | Устаревший примитивный скрипт снайперов отключен. В +AI действует нативная система ролей (`AI_ROLE_SNIPER` и `AI_ROLE_MARKSMAN`), динамически выбирающая позиции на крышах и дистанции на уровне движка. |
 | `READ_PROFILE_DATA_FROM_XML` | `[Data File Settings]` | **Закомментирована** | Опция отключена: чтение профилей наемников из `MercProfiles.xml` теперь принудительно зафиксировано в коде как `TRUE`. |
 | `USE_NEW_CTH_CALCULATION` | `[System Limit Settings]` | **Удалена** | Глобальный переключатель перенесен и унифицирован в коде баллистики. |
-| `IMPROVED_INTERRUPT_SYSTEM` | `[Tactical Gameplay Settings]` | **Закомментирована** | Переключение между классической (OIS) и улучшенной (IIS) системами перехватов перенесено напрямую в меню настройки новой игры (*Game Initial Options*) и сохраняется в заголовке сейва. |
+
 | `SHOW_ENEMY_WEAPON`<br>`SHOW_ENEMY_EXTENDED_INFO`<br>`SHOW_ENEMY_AWARENESS` | `[Tactical Gameplay Settings]` | **Удалены** | Устаревшие читерские маркеры противников удалены из основного конфигурационного файла. |
 | `SHOW_ENEMY_RANK_ICON` | `[Tactical Gameplay Settings]` | **Закомментирована** | Отображение значка ранга противника временно отключено в текущей ревизии. |
 | `REINFORCEMENTS_ARRIVE_WITH_ZERO_AP` | `[Tactical Difficulty Settings]` | **Закомментирована** | Заменено нативной тактической механикой вызова подкреплений радиооператором (`TACTICAL_REINFORCEMENTS`). |
