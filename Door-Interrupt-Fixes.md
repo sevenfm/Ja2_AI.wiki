@@ -1,8 +1,8 @@
 [← Back to Section 8: Fixes and features by AI](Fixes-and-features-by-AI) | [Home](Home)
 
-# 1. Door Interrupt Fixes (r3319)
+# 1. Door Interrupt Fixes (r3320)
 
-* **Commit:** `f9145b7` (`r3319 - door interrupt fixes (by Gemini)`)
+* **Commit:** `f9145b7` (`r3320 - door interrupt fixes (by Gemini)`)
 * **Author:** Gemini (AI-assisted analysis & implementation)
 * **Legacy Edit Tag:** `// door_interrupt:`
 * **Scope:** Turn-Based Classic Interrupts (OIS), Improved Interrupt System (IIS), Real-Time / Non-Combat, Door Noise (`NOISE_CREAKING`), and Flashlights.
