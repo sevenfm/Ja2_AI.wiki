@@ -59,6 +59,12 @@
 
 ---
 
+### 8. Fixes and features by AI
+* [[Overview|Fixes-and-features-by-AI]]
+* [[1. Door Interrupt Fixes|Door-Interrupt-Fixes]]
+
+---
+
 ### Сообщество и ресурсы
 * [VK: Ja2+AI](https://vk.ru/ja2ai)
 * [YouTube: @Seven_FM](https://www.youtube.com/@Seven_FM)

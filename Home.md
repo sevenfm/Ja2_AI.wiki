@@ -75,4 +75,11 @@
 * **Перейти к разделу для разработчиков:** [[7. Разработка и модификация игры →|Разработка-и-модификация-игры]]
 
 ---
+
+### 8. [[Fixes and features by AI|Fixes-and-features-by-AI]]
+Technical documentation of bug fixes and features implemented with AI assistance:
+* **[[1. Door Interrupt Fixes (r3319)|Door-Interrupt-Fixes]]** — root-cause analysis and fix (`CDoorInterruptHandler`) for door-opening interrupts (`SIDE_OPEN_DOOR` and direct opening) across Turn-Based Classic (OIS), Improved Interrupt System (IIS), Real-Time, door creaking noise, and flashlights.
+* **Go to section:** [[8. Fixes and features by AI →|Fixes-and-features-by-AI]]
+
+---
 *Материал актуален для сборки Ja2 1.13 +AI.*
