@@ -8,7 +8,7 @@ This section documents bug investigations, technical fixes, and features impleme
 
 ## Topics
 
-### 1. [[Door Interrupt Fixes (r3319)|Door-Interrupt-Fixes]]
+### 1. [[Door Interrupt Fixes (r3320)|Door-Interrupt-Fixes]]
 Comprehensive fix for broken door-opening interrupts across Turn-Based Classic (OIS), Improved Interrupt System (IIS), and Real-Time modes (`commit f9145b7`, legacy tag `// door_interrupt:`):
 * **Root causes resolved:**
   * `StandardInterruptConditionsMet()` unconditionally failing during `AllTeamsLookForAll(TRUE)` due to missing `SIGHT_INTERRUPT` flag and `gusSelectedSoldier` / `SOLDIER_UNDERAICONTROL` filtering — completely disabling interrupts on `SIDE_OPEN_DOOR` and ignoring teammates on frontal door opens.
