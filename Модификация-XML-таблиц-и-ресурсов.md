@@ -685,6 +685,7 @@ ADDITIONAL_TILE_PROPERTIES = true
 1. **Торговцы (`TableData\NPCInventory\Merchants.xml` и `*Inventory.xml`):** в `Merchants.xml` задаются лимиты наличных (`<iInitialCash>`, `<dailyIncrement>`, `<dailyMaximum>`, `<dailyRetained>`), коэффициенты покупки/продажи (`<dBuyModifier>`, `<dSellModifier>`), диапазон крутости (`<minCoolness>`, `<maxCoolness>`) и флаги (`<uiFlags>`). В файлах ассортимента (`TonyInventory.xml`, `AdditionalDealer_1_Inventory.xml` .. `AdditionalDealer_60_Inventory.xml`) прописываются пары `<sItemIndex>` (ID из `Items.xml`) и `<ubOptimalNumber>`. Не меняйте `<uiIndex>` и `<ubShopKeeperID>` у существующих сюжетных торговцев.
 2. **Дополнительный лут в секторах (`TableData\Map\ExtraItems\`):** файлы вида `[SectorGrid]_[ZLevel]_ExtraItems_[Difficulty].xml` (например, `A9_0_ExtraItems_Novice.xml`, уровни сложности `Novice`, `Experienced`, `Expert`, `Insane`; поддерживается только наземный уровень `0`) добавляют предметы на заданную клетку `<gridno>` при первом входе в сектор (теги `<uiIndex>`, `<quantity>`, `<condition>`, `<gridno>`, `<visible>`). Для контейнеров и мебели устанавливайте `<visible>1</visible>`.
 3. **Трофеи с врагов (`TableData\Inventory\Enemy*Drop.xml`) и фракции (`CivGroupNames.xml`):** чтобы включить выпадение всего снаряжения с врагов без начала новой кампании, достаточно установить `<ubEnemyDropRate>100</ubEnemyDropRate>` в соответствующих файлах дропа (а опция `DROP_FIRST` гарантирует выпадение ещё не встречавшегося оружия). В `CivGroupNames.xml` теги `<CustomSide>` и `<Side>` позволяют настраивать сторону пользовательских гражданских фракций (активация враждебности выполняется через Lua — см. [Скриптинг на Lua 5.1.5: руководство мододела, хуки и API](Скриптинг-Lua-руководство-мододела)).
+4. **Процедурный лут в контейнерах и тайниках (`TableData\Loot\EnvironmentLoot.xml`):** профили наполнения шкафов, ящиков, сейфов, столов и тайников на картах, переиспользуемые пулы `<LOOT_TYPES>` и профили замков/ловушек `<CONTAINER_SECURITY>` подробно разобраны в отдельном руководстве [Настройка случайного лута на картах (EnvironmentLoot.xml и containerloot.lua)](Настройка-случайного-лута-EnvironmentLoot).
 
 ---
 
@@ -693,6 +694,7 @@ ADDITIONAL_TILE_PROPERTIES = true
 * [7. Модификация игры — обзор архитектуры и VFS](Модификация-игры)
 * [Крафтинг, слияния и трансформации предметов](Крафтинг-и-слияния-предметов)
 * [Генераторы случайных предметов и таблицы экипировки](Генераторы-случайных-предметов)
+* [Настройка случайного лута на картах (EnvironmentLoot.xml и containerloot.lua)](Настройка-случайного-лута-EnvironmentLoot)
 * [Послойная визуализация обвеса оружия (ExtImages)](Послойная-визуализация-обвеса-ExtImages)
 * [Модификация звука: система NWSS, боевые реплики и эмбиент](Звуковые-системы-NWSS-реплики-и-эмбиент)
 * [Скриптинг на Lua 5.1.5: руководство мододела, хуки и API](Скриптинг-Lua-руководство-мододела)

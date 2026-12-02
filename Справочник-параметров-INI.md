@@ -26,7 +26,7 @@
 | Файл | Назначение | Всего активных параметров | Новых / специфичных в +AI | Основные секции |
 | --- | --- | :---: | :---: | --- |
 | `Ja2.ini` | Параметры запуска, графика, выбор профиля VFS и таймер | Зависит от профиля | — | Настройки запуска, экрана и VFS |
-| `Ja2_Options.INI` | Главный конфигуратор правил боя, тактики, стратегии, ИИ, экономики и интерфейса | 741 | 220 | `[Extended Options]`, `[Tactical Gameplay Settings]`, `[Tactical Interface Settings]`, `[Strategic Enemy AI Settings]`, `[Strategic Gameplay Settings]`, `[Tactical Difficulty Settings]`, `[Recruitment Settings]`, `[Tactical Tooltip Settings]`, `[Financial Settings]`, `[Tactical Suppression Fire Settings]`, `[Strategic Assignment Settings]`, `[Tactical Vision Settings]`, `[Strategic Progress Settings]`, `[Tactical Weather Settings]`, `[Militia Strength Settings]`, `[Clock Settings]`, `[Mobile Militia Training Settings]`, `[Mobile Militia Movement Settings]` и др. |
+| `Ja2_Options.INI` | Главный конфигуратор правил боя, тактики, стратегии, ИИ, экономики и интерфейса | 751 | 230 | `[Extended Options]`, `[Tactical container loot]`, `[Tactical Gameplay Settings]`, `[Tactical Interface Settings]`, `[Strategic Enemy AI Settings]`, `[Strategic Gameplay Settings]`, `[Tactical Difficulty Settings]`, `[Recruitment Settings]`, `[Tactical Tooltip Settings]`, `[Financial Settings]`, `[Tactical Suppression Fire Settings]`, `[Strategic Assignment Settings]`, `[Tactical Vision Settings]`, `[Strategic Progress Settings]`, `[Tactical Weather Settings]`, `[Militia Strength Settings]`, `[Clock Settings]`, `[Mobile Militia Training Settings]`, `[Mobile Militia Movement Settings]` и др. |
 | `Skills_Settings.INI` | Баланс и модификаторы всех навыков системы STOMP и ролей поддержки | 267 | 40 | `[Generic Traits Settings]`, `[Radio Operator]`, `[Martial Arts]`, `[Doctor]`, `[Squadleader]`, `[Technician]`, `[Throwing]`, `[Snitch]`, `[Ranger]`, `[Scouting]`, `[Melee]`, `[Gunslinger]`, `[Heavy Weapons]`, `[Sniper]`, `[Ambidextrous]`, `[Covert Ops]` и др. |
 | `APBPConstants.ini` | Затраты очков действия (AP) и энергии/дыхания (BP) на все действия | 197 | 2 | `[APConstants]`, `[BPConstants]` |
 | `Item_Settings.ini` | Модификаторы параметров оружия, брони, взрывчатки и энергопотребления снаряжения | 164 | 5 | `[Weapon Settings]`, `[Explosives Settings]`, `[Energy Settings]`, `[Armor Settings]`, `[Common Settings]`, `[Misc Settings]` |
@@ -174,6 +174,21 @@
 | `ENABLE_EXT_MOUSE_KEYS` | `TRUE` | `TRUE` / `FALSE` | Включает поддержку дополнительных боковых кнопок мыши. |
 | `ALTERNATE_MOUSE_COMMANDS` | `FALSE` | `TRUE` / `FALSE` | Включает альтернативную схему назначения команд на кнопки мыши. |
 | `ALLOW_EXTRA_CIVILIANS` | `FALSE` | `TRUE` / `FALSE` | Разрешает создание дополнительных гражданских персонажей через Lua-скрипты. |
+| `TACTICAL_CONSOLE_LOG` | `FALSE` | `TRUE` / `FALSE` | Включает дублирование сообщений внутриигровой тактической консоли в файл `TacticalConsole.txt` для отладки и диагностики. |
+
+#### Секция `[Tactical container loot]` — случайный лут в контейнерах и тайниках
+
+| Параметр | По умолчанию | Диапазон | Описание |
+| --- | :---: | :---: | --- |
+| `MAX_SPAWNS_PER_SECTOR` | `400` | `1..4096` | Жесткий верхний лимит количества процедурно создаваемых предметов и объектов лута за один сектор. |
+| `LOOT_PROGRESS_WEIGHT` | `1.0` | `0.0..10.0` | Вес максимального прогресса кампании игрока при расчете уровня (tier) случайного лута сектора. |
+| `LOOT_SECTOR_COOLNESS_WEIGHT` | `1.0` | `0.0..10.0` | Вес базовой крутизны сектора при расчете уровня (tier) случайного лута. |
+| `LOOT_MILITARY_TYPE_BONUS` | `1.0` | `0.0..10.0` | Бонус уровня лута для военных баз, баз ПВО и тюрем (для дворца/аэропортов применяется половина, для госпиталей/промзон — четверть). |
+| `LOOT_DIFFICULTY_BONUS` | `0.5` | `0.0..10.0` | Прибавка к уровню (tier) лута за каждый шаг сложности кампании. |
+| `LOOT_PROGRESS_TIER_CAP_BONUS` | `3.0` | `0.0..10.0` | Максимально допустимое превышение уровня лута сектора над уровнем, определяемым текущим прогрессом игрока. |
+| `LOOT_MAX_ITEM_COOLNESS_BONUS` | `2.0` | `0.0..10.0` | Дополнительный допуск к максимальной крутизне выпадающих предметов сверх расчетного уровня (tier) сектора. |
+| `LOOT_MONEY_PROGRESS_SCALE` | `0.5` | `0.0..10.0` | Коэффициент роста сумм процедурно генерируемых наличных денег по мере прогресса кампании. |
+| `LOOT_EMPTY_CHANCE_SCALE` | `1.0` | `0.0..10.0` | Глобальный множитель базовой вероятности пустого контейнера (`<EMPTY_CHANCE>` из `EnvironmentLoot.xml`). |
 
 #### Секции `[Tactical Gameplay Settings]`, `[Graphics Settings]` и прочие тактические секции
 
