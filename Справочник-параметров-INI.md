@@ -26,7 +26,7 @@
 | Файл | Назначение | Всего активных параметров | Новых / специфичных в +AI | Основные секции |
 | --- | --- | :---: | :---: | --- |
 | `Ja2.ini` | Параметры запуска, графика, выбор профиля VFS и таймер | Зависит от профиля | — | Настройки запуска, экрана и VFS |
-| `Ja2_Options.INI` | Главный конфигуратор правил боя, тактики, стратегии, ИИ, экономики и интерфейса | 751 | 230 | `[Extended Options]`, `[Tactical container loot]`, `[Tactical Gameplay Settings]`, `[Tactical Interface Settings]`, `[Strategic Enemy AI Settings]`, `[Strategic Gameplay Settings]`, `[Tactical Difficulty Settings]`, `[Recruitment Settings]`, `[Tactical Tooltip Settings]`, `[Financial Settings]`, `[Tactical Suppression Fire Settings]`, `[Strategic Assignment Settings]`, `[Tactical Vision Settings]`, `[Strategic Progress Settings]`, `[Tactical Weather Settings]`, `[Militia Strength Settings]`, `[Clock Settings]`, `[Mobile Militia Training Settings]`, `[Mobile Militia Movement Settings]` и др. |
+| `Ja2_Options.INI` | Главный конфигуратор правил боя, тактики, стратегии, ИИ, экономики и интерфейса | 753 | 232 | `[Extended Options]`, `[Tactical container loot]`, `[Tactical Fortification Settings]`, `[Tactical Gameplay Settings]`, `[Tactical Interface Settings]`, `[Strategic Enemy AI Settings]`, `[Strategic Gameplay Settings]`, `[Tactical Difficulty Settings]`, `[Recruitment Settings]`, `[Tactical Tooltip Settings]`, `[Financial Settings]`, `[Tactical Suppression Fire Settings]`, `[Strategic Assignment Settings]`, `[Tactical Vision Settings]`, `[Strategic Progress Settings]`, `[Tactical Weather Settings]`, `[Militia Strength Settings]`, `[Clock Settings]`, `[Mobile Militia Training Settings]`, `[Mobile Militia Movement Settings]` и др. |
 | `Skills_Settings.INI` | Баланс и модификаторы всех навыков системы STOMP и ролей поддержки | 267 | 40 | `[Generic Traits Settings]`, `[Radio Operator]`, `[Martial Arts]`, `[Doctor]`, `[Squadleader]`, `[Technician]`, `[Throwing]`, `[Snitch]`, `[Ranger]`, `[Scouting]`, `[Melee]`, `[Gunslinger]`, `[Heavy Weapons]`, `[Sniper]`, `[Ambidextrous]`, `[Covert Ops]` и др. |
 | `APBPConstants.ini` | Затраты очков действия (AP) и энергии/дыхания (BP) на все действия | 197 | 2 | `[APConstants]`, `[BPConstants]` |
 | `Item_Settings.ini` | Модификаторы параметров оружия, брони, взрывчатки и энергопотребления снаряжения | 164 | 5 | `[Weapon Settings]`, `[Explosives Settings]`, `[Energy Settings]`, `[Armor Settings]`, `[Common Settings]`, `[Misc Settings]` |
@@ -180,6 +180,7 @@
 
 | Параметр | По умолчанию | Диапазон | Описание |
 | --- | :---: | :---: | --- |
+| `ENABLE_CONTAINER_LOOT` | `FALSE` | `TRUE` / `FALSE` | Главный переключатель включения/отключения процедурной генерации случайного лута в контейнерах и тайниках (отсутствие ключа в INI не выводит предупреждение при старте). |
 | `MAX_SPAWNS_PER_SECTOR` | `400` | `1..4096` | Жесткий верхний лимит количества процедурно создаваемых предметов и объектов лута за один сектор. |
 | `LOOT_PROGRESS_WEIGHT` | `1.0` | `0.0..10.0` | Вес максимального прогресса кампании игрока при расчете уровня (tier) случайного лута сектора. |
 | `LOOT_SECTOR_COOLNESS_WEIGHT` | `1.0` | `0.0..10.0` | Вес базовой крутизны сектора при расчете уровня (tier) случайного лута. |
@@ -204,6 +205,7 @@
 | `[Tactical Difficulty Settings]` | `ENEMY_AP_BONUS_EXPERIENCED` | `0` | от `-AP_MINIMUM` (не ниже `-128`) до `127` | Бонус к AP врагов на сложности «Опытный». |
 | `[Tactical Difficulty Settings]` | `ENEMY_AP_BONUS_EXPERT` | `0` | от `-AP_MINIMUM` (не ниже `-128`) до `127` | Бонус к AP врагов на сложности «Эксперт». |
 | `[Tactical Difficulty Settings]` | `ENEMY_AP_BONUS_INSANE` | `5` | от `-AP_MINIMUM` (не ниже `-128`) до `127` | Бонус к AP врагов на сложности «Безумие». |
+| `[Tactical Fortification Settings]` | `FORTIFICATION_ANYWHERE` | `FALSE` | `TRUE` / `FALSE` | Разрешает возводить мешки с песком и колючую проволоку в любом тактическом секторе независимо от состава тайлсета карты (отсутствие ключа в INI не выводит предупреждение при старте). |
 | `[Tactical Food Settings]` | `FOOD_MAX_POISONING` | `5` | `0..100` | Максимальный уровень пищевого отравления, который боец может получить от одного приема испорченной пищи. |
 | `[Tactical Poison Settings]` | `POISON_BASE_MEDICAL_SKILL_TO_CURE` | `50` | `1..100` | Минимальный навык медицины (помимо умения лечения), необходимый для выведения яда/инфекции. |
 | `[Tactical Poison Settings]` | `POISON_MEDICAL_POINTS_TO_CURE_MULTIPLICATOR` | `0.5` | `0.1..10.0` | Множитель числа очков лечения, требуемых для снятия 1 очка отравления. |

@@ -2,7 +2,7 @@
 
 # Архитектура генерации случайного лута в контейнерах (ContainerLoot)
 
-* **Коммиты:** PR #31 (`6310717`, `r3322`) и PR #32 (`4e56e01`) — `travnik/feature/random-loot`
+* **Коммиты:** PR #31 (`6310717`, `r3322`), PR #32 (`4e56e01`) и `r3323` (`4595809`, переключатель `ENABLE_CONTAINER_LOOT`) — `travnik/feature/random-loot`
 * **Автор:** `travnik`
 * **Тег правок в legacy-коде:** `// travnik:`
 * **Модуль:** `Feature/ContainerLoot/` (17 файлов `.h`/`.cpp`), `GameDirectory/Data/Scripts/containerloot.lua`, `GameDirectory/Data*/TableData/Loot/EnvironmentLoot.xml`
@@ -27,12 +27,15 @@
 
 ```cpp
 #if CONTAINER_LOOT_ENABLED
-if (!(gTacticalStatus.uiFlags & LOADING_SAVED_GAME))
+// container_loot: gate sector loot generation on ENABLE_CONTAINER_LOOT INI option.
+if (gGameExternalOptions.fEnableContainerLoot && !(gTacticalStatus.uiFlags & LOADING_SAVED_GAME))
 {
     ContainerLoot::ProcessSector(sSectorX, sSectorY, (INT8)bSectorZ);
 }
 #endif
 ```
+
+В `r3323` добавлен runtime master-switch `gGameExternalOptions.fEnableContainerLoot` (`[Tactical container loot]` -> `ENABLE_CONTAINER_LOOT`, по умолчанию `FALSE`), который проверяется в `EnterSector()`, `ContainerLoot::ProcessSector()` и `ContainerLoot::OnContainerOpening()`.
 
 ```mermaid
 flowchart TD
