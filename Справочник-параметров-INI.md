@@ -26,7 +26,7 @@
 | Файл | Назначение | Всего активных параметров | Новых / специфичных в +AI | Основные секции |
 | --- | --- | :---: | :---: | --- |
 | `Ja2.ini` | Параметры запуска, графика, выбор профиля VFS и таймер | Зависит от профиля | — | Настройки запуска, экрана и VFS |
-| `Ja2_Options.INI` | Главный конфигуратор правил боя, тактики, стратегии, ИИ, экономики и интерфейса | 753 | 232 | `[Extended Options]`, `[Tactical container loot]`, `[Tactical Fortification Settings]`, `[Tactical Gameplay Settings]`, `[Tactical Interface Settings]`, `[Strategic Enemy AI Settings]`, `[Strategic Gameplay Settings]`, `[Tactical Difficulty Settings]`, `[Recruitment Settings]`, `[Tactical Tooltip Settings]`, `[Financial Settings]`, `[Tactical Suppression Fire Settings]`, `[Strategic Assignment Settings]`, `[Tactical Vision Settings]`, `[Strategic Progress Settings]`, `[Tactical Weather Settings]`, `[Militia Strength Settings]`, `[Clock Settings]`, `[Mobile Militia Training Settings]`, `[Mobile Militia Movement Settings]` и др. |
+| `Ja2_Options.INI` | Главный конфигуратор правил боя, тактики, стратегии, ИИ, экономики и интерфейса | 754 | 234 | `[Extended Options]`, `[Tactical container loot]`, `[Tactical Fortification Settings]`, `[Tactical Gameplay Settings]`, `[Tactical Interface Settings]`, `[Strategic Enemy AI Settings]`, `[Strategic Gameplay Settings]`, `[Tactical Difficulty Settings]`, `[Recruitment Settings]`, `[Tactical Tooltip Settings]`, `[Financial Settings]`, `[Tactical Suppression Fire Settings]`, `[Strategic Assignment Settings]`, `[Tactical Vision Settings]`, `[Strategic Progress Settings]`, `[Tactical Weather Settings]`, `[Militia Strength Settings]`, `[Clock Settings]`, `[Mobile Militia Training Settings]`, `[Mobile Militia Movement Settings]` и др. |
 | `Skills_Settings.INI` | Баланс и модификаторы всех навыков системы STOMP и ролей поддержки | 267 | 40 | `[Generic Traits Settings]`, `[Radio Operator]`, `[Martial Arts]`, `[Doctor]`, `[Squadleader]`, `[Technician]`, `[Throwing]`, `[Snitch]`, `[Ranger]`, `[Scouting]`, `[Melee]`, `[Gunslinger]`, `[Heavy Weapons]`, `[Sniper]`, `[Ambidextrous]`, `[Covert Ops]` и др. |
 | `APBPConstants.ini` | Затраты очков действия (AP) и энергии/дыхания (BP) на все действия | 197 | 2 | `[APConstants]`, `[BPConstants]` |
 | `Item_Settings.ini` | Модификаторы параметров оружия, брони, взрывчатки и энергопотребления снаряжения | 164 | 5 | `[Weapon Settings]`, `[Explosives Settings]`, `[Energy Settings]`, `[Armor Settings]`, `[Common Settings]`, `[Misc Settings]` |
@@ -181,6 +181,8 @@
 | Параметр | По умолчанию | Диапазон | Описание |
 | --- | :---: | :---: | --- |
 | `ENABLE_CONTAINER_LOOT` | `FALSE` | `TRUE` / `FALSE` | Главный переключатель включения/отключения процедурной генерации случайного лута в контейнерах и тайниках (отсутствие ключа в INI не выводит предупреждение при старте). |
+| `AUDIT_LOG` | `FALSE` | `TRUE` / `FALSE` | Включает запись подробного диагностического журнала генерации лута в файл `ContainerLoot_debug.log`. |
+| `ALLOW_VISITED_SECTORS` | `FALSE` | `TRUE` / `FALSE` | Разрешает генерацию процедурного лута при входе в уже ранее посещенные сектора (удобно для тестирования и включения фичи в существующей кампании). |
 | `MAX_SPAWNS_PER_SECTOR` | `400` | `1..4096` | Жесткий верхний лимит количества процедурно создаваемых предметов и объектов лута за один сектор. |
 | `LOOT_PROGRESS_WEIGHT` | `1.0` | `0.0..10.0` | Вес максимального прогресса кампании игрока при расчете уровня (tier) случайного лута сектора. |
 | `LOOT_SECTOR_COOLNESS_WEIGHT` | `1.0` | `0.0..10.0` | Вес базовой крутизны сектора при расчете уровня (tier) случайного лута. |
@@ -217,7 +219,7 @@
 | `[Tactical Weather Settings]` | `WEAPON_RELIABILITY_REDUCTION_PER_RAIN_INTENSITY` | `0` | `0..10` | Снижение надежности оружия под дождем (ускоренный износ и рост шанса заклинивания). |
 | `[Tactical Weather Settings]` | `BREATH_GAIN_REDUCTION_PER_RAIN_INTENSITY` | `25` | `1..100` | Процентное замедление восстановления выносливости (дыхания) во время дождя. |
 
-#### Секции `[Financial Settings]`, `[Options]`, `[Recruitment Settings]` и `[Script Settings]`
+#### Секции `[Financial Settings]`, `[Recruitment Settings]` и `[Script Settings]`
 
 | Секция | Параметр | По умолчанию | Диапазон | Описание |
 | --- | --- | :---: | :---: | --- |
@@ -229,7 +231,6 @@
 | `[Financial Settings]` | `DAILY_MILITIA_UPKEEP_MOBILE_GREEN` | `15` | `0..10000` | Ежедневное содержание одного зеленого бойца мобильного ополчения (в долл.). |
 | `[Financial Settings]` | `DAILY_MILITIA_UPKEEP_MOBILE_REGULAR` | `30` | `0..10000` | Ежедневное содержание одного регулярного бойца мобильного ополчения (в долл.). |
 | `[Financial Settings]` | `DAILY_MILITIA_UPKEEP_MOBILE_ELITE` | `45` | `0..10000` | Ежедневное содержание одного элитного бойца мобильного ополчения (в долл.). |
-| `[Options]` | `MERC_DAY_ONE` | `FALSE` | `TRUE` / `FALSE` | Открывает доступ к сайту агентства M.E.R.C. с первого дня кампании. |
 | `[Recruitment Settings]` | `IMP_MALE_CHARACTER_COUNT` | `7` | `1..255` | Количество доступных мужских слотов при создании персонажей I.M.P. (для каждого слота могут задаваться индивидуальные номера профилей, по умолчанию `-1`). |
 | `[Recruitment Settings]` | `IMP_FEMALE_CHARACTER_COUNT` | `3` | `1..255` | Количество доступных женских слотов при создании персонажей I.M.P. |
 | `[Recruitment Settings]` | `IMP_SHOP_GEAR_BUDGET` | `5000` | `0..500000` | Бюджет (в долл.) на покупку стартового снаряжения в магазине I.M.P. |
@@ -581,10 +582,12 @@
 | `SPECIAL_MERC_ID` | `Skills_Settings.INI` | Отключено вместе с `ALLOW_EXCEPTION_FOR_SPECIAL_MERC`. |
 | `CAMO_EFFECTIVENESS_BONUS_PERCENT` | `Skills_Settings.INI` | Отключено в секции `[Ranger]`. |
 | `MAX_STRATEGIC_TEAM_SIZE` | Устаревший INI | Устаревший неиспользуемый ключ (лимит отрядов задается стандартными параметрами кампании). |
+| `USE_ENHANCED_DESCRIPTION_BOX` | `Ja2_Options.INI` | Упразднено: старое окно описания удалено из движка, подробное окно описания (EDB) всегда включено. |
 
 ### Устаревшие и замененные переключатели `Ja2_Settings.INI`
 
-Пять унаследованных переключателей меню `[O]` в `Ja2_Settings.INI` отключены и больше не считываются движком:
+Шесть унаследованных переключателей меню `[O]` в `Ja2_Settings.INI` отключены и больше не считываются движком:
+- **Подробное описание предметов** (`TOPTION_ENHANCED_DESC_BOX`) — скрыто из меню `[O]` и принудительно закреплено во включенном состоянии (старое окно описания удалено).
 - **Старый способ выбора наемников** — упразднен.
 - **Режим низкой нагрузки на ЦП** — упразднен.
 - **Тактическая панель статистики** — заменена новой системой тактических панелей и `Extended_Panels.INI`.

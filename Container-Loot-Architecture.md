@@ -2,7 +2,7 @@
 
 # Архитектура генерации случайного лута в контейнерах (ContainerLoot)
 
-* **Коммиты:** PR #31 (`6310717`, `r3322`), PR #32 (`4e56e01`) и `r3323` (`4595809`, переключатель `ENABLE_CONTAINER_LOOT`) — `travnik/feature/random-loot`
+* **Коммиты:** PR #31 (`6310717`, `r3322`), PR #32 (`4e56e01`), `r3323` (`4595809`, переключатель `ENABLE_CONTAINER_LOOT`) и PR #36 (`6c1beb7`, `r3328`, runtime-переключатели `AUDIT_LOG` и `ALLOW_VISITED_SECTORS`) — `travnik`
 * **Автор:** `travnik`
 * **Тег правок в legacy-коде:** `// travnik:`
 * **Модуль:** `Feature/ContainerLoot/` (17 файлов `.h`/`.cpp`), `GameDirectory/Data/Scripts/containerloot.lua`, `GameDirectory/Data*/TableData/Loot/EnvironmentLoot.xml`
@@ -126,15 +126,16 @@ flowchart TD
 
 Все отладочные макросы объявлены через `#ifndef` в `Feature/ContainerLoot/ContainerLootTypes.h` и **выключены по умолчанию** как в `Debug`, так и в `Release` (поведение обеих сборок идентично):
 
-| Макрос | По умолчанию | Назначение |
+| Макрос / INI-параметр | По умолчанию | Назначение |
 | :--- | :---: | :--- |
-| `CONTAINER_LOOT_ENABLED` | `TRUE` | Компиляционное включение модуля |
-| `CONTAINER_LOOT_AUDIT_ENABLED` | `FALSE` | Буферизованная запись `ContainerLoot_debug.log` (`std::ofstream`, `FlushTrace()` в конце `ProcessSector()` и `Reset()`) |
-| `CONTAINER_LOOT_ALLOW_VISITED_SECTORS` | `FALSE` | Разрешить обработку уже посещенных секторов для отладки |
-| `CONTAINER_LOOT_FORCE_REGENERATE` | `FALSE` | Однократный сброс флага сектора и процедурных замков за сессию *(уже созданные предметы не удаляет)* |
-| `CONTAINER_LOOT_SCAN_ALL_MAPS` | `FALSE` | Генерация CSV-отчетов покрытия всех карт (`ContainerLoot_allmaps.csv`, `ContainerLoot_catalog_template.csv`, `ContainerLoot_coverage.csv` со статусами `assigned` / `generic` / `skip` / `missing`) |
-| `CONTAINER_LOOT_GENERATE_CONTACT_SHEETS` | `FALSE` | Генерация контактных листов тайлов |
-| `CONTAINER_LOOT_DEBUG_VISIBLE_HIDDEN` | `FALSE` | Отображать скрытый (`hidden`) лут видимым для визуальной проверки |
+| `CONTAINER_LOOT_ENABLED` (макрос) | `TRUE` | Компиляционное включение модуля |
+| `ENABLE_CONTAINER_LOOT` (INI) | `FALSE` | Runtime master-switch в `[Tactical container loot]` (`r3323`) |
+| `AUDIT_LOG` (INI, с `r3328`) | `FALSE` | Буферизованная запись `ContainerLoot_debug.log` (`std::ofstream`, `FlushTrace()` в конце `ProcessSector()` и `Reset()`) |
+| `ALLOW_VISITED_SECTORS` (INI, с `r3328`) | `FALSE` | Разрешить обработку уже посещенных секторов для отладки |
+| `CONTAINER_LOOT_FORCE_REGENERATE` (макрос) | `FALSE` | Однократный сброс флага сектора и процедурных замков за сессию *(уже созданные предметы не удаляет)* |
+| `CONTAINER_LOOT_SCAN_ALL_MAPS` (макрос) | `FALSE` | Генерация CSV-отчетов покрытия всех карт (`ContainerLoot_allmaps.csv`, `ContainerLoot_catalog_template.csv`, `ContainerLoot_coverage.csv` со статусами `assigned` / `generic` / `skip` / `missing`) |
+| `CONTAINER_LOOT_GENERATE_CONTACT_SHEETS` (макрос) | `FALSE` | Генерация контактных листов тайлов |
+| `CONTAINER_LOOT_DEBUG_VISIBLE_HIDDEN` (макрос) | `FALSE` | Отображать скрытый (`hidden`) лут видимым для визуальной проверки |
 
 Дополнительно в этом же PR добавлен независимый инструмент `Utils/TacticalConsoleLog.h/.cpp` (включается в `Ja2_Options.INI`: `[Tactical Interface Settings]` -> `TACTICAL_CONSOLE_LOG = TRUE`), зеркалирующий сообщения тактической консоли в файл `TacticalConsole.txt`.
 

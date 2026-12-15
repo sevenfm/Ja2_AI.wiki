@@ -78,6 +78,7 @@
 ---
 
 ### 8. [Разработка](Разработка)
+* [Глобальный рефакторинг кода](Глобальный-рефакторинг-кода)
 * [Door Interrupt Fixes](Door-Interrupt-Fixes)
 * [Архитектура I.M.P. Gear & Shop](IMP-Gear-Selection-and-Shop-Architecture)
 * [Архитектура ContainerLoot](Container-Loot-Architecture)
