@@ -5,8 +5,14 @@
 В этой статье подробно разобрано, как в `Ja2_AI` на данный момент устроена система подкреплений во всех игровых режимах: **автобой (Auto-Resolve)**, **стратегический старт боя (атака и оборона)**, **активный тактический бой**, **ручной вызов через радиста (тактика и стратегическая карта)**, **мобильное ополчение** и **стратегический ИИ Королевы**.
 
 - **Часть I** — понятный справочник текущих механик и параметров `Ja2_Options.INI` (со сверкой значений по умолчанию в C++ и реальных конфигов из `Gamedir`).
-- **Часть II** — подтверждённый аудит багов и противоречий в исходном коде с точными файлами и строками.
-- **Часть III** — предложение по очистке архитектуры, приведению правил к единому стандарту и добавлению новых понятных INI-опций.
+- **Часть II** — подтверждённый аудит багов и противоречий в исходном коде с точными файлами и строками (с отметками об уже исправленных дефектах).
+- **Часть III** — предложение по дальнейшей переработке механики и добавлению новых понятных INI-опций.
+
+> [!NOTE]
+> **Статус исправлений в ветке `main`:**
+> - `37fadd8` — удалён мёртвый код и дубликаты функций подкреплений (**M11**).
+> - `56697fc` — выделена чистая C++14-логика правил и математики в `Feature/Reinforcements/ReinforcementLogic.{h,cpp}` с модульными тестами `doctest` (ASan).
+> - `1ecba7c` — исправлены критические и средние баги **C1, C2, C3, C4, C5, C7, C8, M3, M4, M5, M7, M8** (без редизайна правил и новых INI-опций — часть **C6, M1, M2, M6, M9** и Этап 3 оставлены на будущую переработку фичи).
 
 ---
 
@@ -179,9 +185,9 @@ if (!IsThisSectorASAMSector(sNextSectorX, sNextSectorY, 0) &&
 #### Режим C — Активный тактический бой
 
 В активном тактическом режиме подкрепления вызываются из **трёх** мест:
-- **Пошаговый бой:** `EndTurn()` (`Tactical/TeamTurns.cpp:397–400`) вызывает `AddPossiblePendingEnemiesToBattle(TRUE)` и `AddPossiblePendingMilitiaToBattle()` в конце хода **каждой команды** (Игрок, Враги, Ополчение, Гражданские, Существа — то есть **несколько раз за один полный игровой ход!**).
+- **Пошаговый бой:** `EndTurn()` (`Tactical/TeamTurns.cpp:397–400`) вызывает `AddPossiblePendingEnemiesToBattle(TRUE)` и `AddPossiblePendingMilitiaToBattle()` в конце хода игрока (`OUR_TEAM`; `EndAITurn()` их не вызывает — проверка выполняется **один раз за полный боевой раунд**).
 - **Реальное время (вне боя или RT-бой):** `HandleTacticalEndTurn()` (`Tactical/Tactical Turns.cpp:185–188`), вызываемый периодически из `UpdateStrategicTurn()` (`Strategic/Strategic Turns.cpp:92`, раз в `NUM_REAL_SEC_PER_TACTICAL_TURN` с учётом ускорения времени) и при выходе из боевого режима (`HandleStrategicTurnImplicationsOfExitingCombatMode`).
-- **Проверка победы в бою:** `CheckForEndOfBattle()` (`Tactical/Overhead.cpp:7794–7804`) также вызывает `AddPossiblePendingEnemiesToBattle(TRUE)` при `!gbWorldSectorZ && fBattleWon`.
+- **Проверка победы в бою:** `CheckForEndOfBattle()` (`Tactical/Overhead.cpp:7794–7804`) вызывает `AddPossiblePendingEnemiesToBattle(FALSE)` только при `!gbWorldSectorZ && fBattleWon && gfPendingEnemies` (исправлено в `1ecba7c`, чтобы не подтягивать соседние сектора в момент победы).
 
 ##### 1. Вражеские подкрепления в активной тактике (`Queen Command.cpp:1478–1805` и `Reinforcement.cpp:263–350`)
 
@@ -316,100 +322,74 @@ if (!IsThisSectorASAMSector(sNextSectorX, sNextSectorY, 0) &&
 
 ### Критические баги
 
-#### C1. В автобое проверяется `gWorldSectorX/Y` вместо `gpAR->ubSectorX/Y` — бесконечные фантомные подкрепления врага
+#### C1. ✅ Исправлено (`1ecba7c`) — В автобое проверялся `gWorldSectorX/Y` вместо `gpAR->ubSectorX/Y` (бесконечные фантомные подкрепления врага)
 - **Где:** `Strategic/Auto Resolve.cpp:880` (`AssociateEnemiesWithStrategicGroups`)
-- **Код:**
+- **Код (до исправления):**
   ```cpp
   if (!AllowReinforceSector(gWorldSectorX, gWorldSectorY, sNextSectorX, sNextSectorY))
       continue;
   ```
-- **Суть бага:** проверяется текущий загруженный тактический сектор (`gWorldSectorX, gWorldSectorY`) вместо сектора, в котором идёт автобой (`gpAR->ubSectorX, gpAR->ubSectorY`).
-- **Последствия:** при `ALLOW_REINFORCEMENTS_ONLY_IN_CITIES = TRUE`, если автобой идёт в удалённом городском секторе, а в тактике загружен дикий сектор (или `0,0`), `AllowReinforceSector` возвращает `FALSE` для всех соседей. Стационарные подкрепления врага остаются привязаны к `gpAR->ubSectorX/Y` вместо соседнего сектора. При их гибели `ProcessQueenCmdImplicationsOfDeath` вычитает их из сектора боя (где уже 0), а **соседние вражеские гарнизоны не несут никаких потерь и могут подкреплять бесконечно**.
+- **Суть бага:** проверялся текущий загруженный тактический сектор (`gWorldSectorX, gWorldSectorY`) вместо сектора, в котором идёт автобой (`gpAR->ubSectorX, gpAR->ubSectorY`).
+- **Последствия:** при `ALLOW_REINFORCEMENTS_ONLY_IN_CITIES = TRUE`, если автобой шёл в удалённом городском секторе, а в тактике был загружен дикий сектор (или `0,0`), `AllowReinforceSector` возвращал `FALSE` для всех соседей, и соседние гарнизоны не несли потерь.
+- **Исправление (`1ecba7c`):** заменено на `AllowReinforceSector(gpAR->ubSectorX, gpAR->ubSectorY, sNextSectorX, sNextSectorY)`, добавлены проверки `gfAllowReinforcements` и Омерты (включая `IsGroupInARightSectorToReinforce`).
 
-#### C2. Переполнение буфера кучи в автобое, если в 5 секторах > 255 врагов
+#### C2. ✅ Исправлено (`1ecba7c`) — Переполнение буфера кучи в автобое, если в 5 секторах > 255 врагов
 - **Где:** `Strategic/Auto Resolve.cpp:3123–3126`, `2418–2451`, `Strategic/Reinforcement.cpp:30–105`
-- **Суть бага:** массив `gpEnemies` выделяется на `MAX_AR_TEAM_SIZE` (255) элементов (`Auto Resolve.cpp:587`). `CalculateAutoResolveInfo` обрезает `gpAR->ubEnemies` до `255`, **но не обрезает `gpAR->ubElites`, `gpAR->ubTroops` и `gpAR->ubAdmins`**. Затем `CreateAutoResolveInterface` в трёх циклах заполняет `gpEnemies[index++]` далеко за границу `gpEnemies[254]`. Кроме того, `GetNumberOfEnemiesInFiveSectors` суммирует врагов в `UINT8*`, молча переполняя счётчики по модулю 256 (и `NumEnemiesInFiveSectors` тоже переполняет `UINT8`).
-- **Последствия:** запись за пределы выделенной памяти кучи / вылет в крупных многосекторных битвах (особенно на Insane или в модах с высокой плотностью врагов).
+- **Суть бага:** `gpEnemies` выделяется на `MAX_AR_TEAM_SIZE` (255) элементов, но `gpAR->ubElites`, `gpAR->ubTroops` и `gpAR->ubAdmins` не обрезались при сумме > 255, а `GetNumberOfEnemiesInFiveSectors` накапливал суммы в `UINT8*` с переполнением по модулю 256.
+- **Исправление (`1ecba7c`):** подсчёт переведён на 16-битный `Reinforcements::EnemyCounts` с обрезкой через `Reinforcements::ClampEnemyCountsToMax(..., 255)` (плюс защитное насыщающее вычитание в `AssociateEnemiesWithStrategicGroups`).
 
-#### C3. Беззнаковое переполнение (underflow) в `NumFreeMilitiaSlots()` превращает 0 слотов в 255
+#### C3. ✅ Исправлено (`1ecba7c`) — Беззнаковое переполнение (underflow) в `NumFreeMilitiaSlots()` превращало 0 слотов в 255
 - **Где:** `Strategic/Reinforcement.cpp:352–365`
-- **Код:**
-  ```cpp
-  return max( 0 , ubNumFreeSlots - ( gGameExternalOptions.ubGameMaximumNumberOfRebels - gGameExternalOptions.iMaxMilitiaPerSector ) );
-  ```
-- **Суть бага:** `ubGameMaximumNumberOfRebels` имеет тип `UINT32` (32), `iMaxMilitiaPerSector` — `INT32` (например, `10` в `Data-User`), `ubNumFreeSlots` — `UINT8`. В C++ разность `ubNumFreeSlots - (UINT32)(...)` имеет **беззнаковый тип `UINT32`**. Макрос `max(0, unsigned_val)` приводит `0` к `0u`, поэтому `0 > unsigned_val` **всегда ложно**.
-- **Последствия:**
-  - Как только активного ополчения на карте становится больше `iMaxMilitiaPerSector` (например, 11 бойцов при `MAX_MILITIA_PER_SECTOR = 10`), `21u - 22u` уходит в `0xFFFFFFFF` и обрезается до `UINT8(255)` — движок считает, что есть **255 свободных слотов**, и продолжает спавнить ополчение до полного заполнения всех `ubGameMaximumNumberOfRebels` (32) слотов движка.
-  - Если в INI задать `iMaxMilitiaPerSector > ubGameMaximumNumberOfRebels` (это разрешено диапазонами INI: до 64 vs 32 по умолчанию), переполняется уже внутренняя разность и функция возвращает больше слотов, чем физически существует.
+- **Суть бага:** выражение `max(0, ubNumFreeSlots - (ubGameMaximumNumberOfRebels - iMaxMilitiaPerSector))` выполняло беззнаковое вычитание `UINT32` и при `activeMilitia > iMaxMilitiaPerSector` (например, 11 бойцов при `MAX_MILITIA_PER_SECTOR = 10` в `Data-User`) переполнялось в `255` свободных слотов.
+- **Исправление (`1ecba7c`):** заменено на знаковую проверенную тестами `Reinforcements::ComputeFreeMilitiaSlots(...)`.
 
-#### C4. Сломанная рекурсия в `AddPossiblePendingMilitiaToBattle()` «подвешивает» ополчение и ломает INI-настройки волн
+#### C4. ✅ Исправлено (`1ecba7c`) — Сломанная рекурсия в `AddPossiblePendingMilitiaToBattle()` «подвешивала» ополчение и ломала INI-настройки волн
 - **Где:** `Strategic/Reinforcement.cpp:424–503`
-- **Суть бага:**
-  1. `AddPossiblePendingMilitiaToBattle()` проверяет `Random(sRndDelayMilitiaReinforcements) != 0`, затем (если боец ещё не подготовлен) вызывает `DoReinforcementAsPendingMilitia()` — та **сразу** переносит **1** ополченца из соседнего сектора в `SectorInfo[current]` и сохраняет `(ubPredefinedInsertionCode, ubPredefinedRank)` в `static`-переменных — после чего **рекурсивно вызывает `AddPossiblePendingMilitiaToBattle()`** (строка 499).
-  2. Рекурсивный вызов **повторно бросает `Random(sRndDelayMilitiaReinforcements) != 0`**. При `RND_DELAY = 5` (80% провала) или `10` (90% провала) в 80–90% случаев рекурсивный вызов сразу выходит, **так и не заспавнив** только что списанного у соседа ополченца!
-  3. Даже при успехе спавнится всего **1** боец (цикл `// while( ubSlots )` на строке 465 закомментирован), после чего забирается следующий боец и снова идёт рекурсия — чтобы за один ход вышла волна из $k$ бойцов, нужно выбросить `0` ровно $k+1$ раз подряд (для 6 бойцов при `RND_DELAY = 5` вероятность $(1/5)^7 \approx 0{,}0013\%$).
-  4. Наоборот, если поставить `RND_DELAY_MILITIA_REINFORCEMENTS = 0` или `1`, `Random(0)` / `Random(1)` всегда возвращает `0`, а каждый рекурсивный кадр пересчитывает `ubSlots` заново от `NumFreeMilitiaSlots()` — **полностью игнорируя `MIN_ENTER`/`RND_ENTER`** и вываливая всё доступное ополчение за один ход.
-  5. Локальные `static UINT8 ubPredefinedInsertionCode` и `ubPredefinedRank` **никогда не сбрасываются** при смене сектора, окончании боя или загрузке сейва, перенося «хвост» состояния в следующие бои.
+- **Суть бага:** рекурсивный вызов повторно бросал `Random(sRndDelayMilitiaReinforcements) != 0` на каждого отдельного бойца, оставляя 80–90% списанного у соседа ополчения незаспавненным в `static`-переменных (которые ещё и не сбрасывались между боями), и ломал `MIN_ENTER`/`RND_ENTER`.
+- **Исправление (`1ecba7c`):** рекурсия и `static`-переменные полностью удалены; волна ополчения вычисляется один раз через `Reinforcements::ShouldDelayReinforcementWave` / `ComputeWaveBudget`, набирается в плоском цикле `while` и спавнится сгруппированно по направлениям входа (`AddSoldierInitListMilitiaOnEdge`).
 
-#### C5. INI-опции задержки и размера волн врага пропускаются в большинстве боёв
+#### C5. ✅ Исправлено (`1ecba7c`) — INI-опции задержки и размера волн врага пропускались в большинстве боёв
 - **Где:** `Strategic/Queen Command.cpp:1497, 1508–1522`
-- **Код:**
-  ```cpp
-  UINT8 ubNumEnemy = pSector->ubNumElites + pSector->ubNumTroops + pSector->ubNumAdmins;
-  ...
-  if (gTacticalStatus.Team[ENEMY_TEAM].bTeamActive &&
-      ubNumEnemy > 0 &&
-      ubNumEnemy > ubSlots)
-  {
-      // Проверки MIN_DELAY, MIN_ENTER, RND_ENTER, RND_DELAY живут ТОЛЬКО здесь!
-  }
-  ```
-- **Суть бага:** `ubNumEnemy` считает **только стационарных** врагов (игнорируя мобильные группы в секторе), а условие требует `ubNumEnemy > ubSlots` (где `ubSlots = MAX_NUMBER_ENEMIES_IN_TACTICAL - activeEnemies`).
-- **Последствия:**
-  - В **любом** бою, где в секторе только мобильные враги (встречи в дикой местности, оборона города игрока от вражеского отряда), `ubNumEnemy == 0` -> **все 4 опции задержки и размера волны врага полностью игнорируются**.
-  - В **любом** гарнизонном бою, где стационарных врагов <= 16 (при `MAX_NUMBER_ENEMIES_IN_TACTICAL = 32`), `ubNumEnemy <= ubSlots` -> **все 4 опции игнорируются** с самого первого хода (или как только игрок убьёт врагов до <= 16).
-  - В первый же ход тревоги (`bAwareOfOpposition == 1`) цикл `while (ubSlots)` разом заливает все доступные соседние подкрепления до заполнения всех слотов без задержек и без ограничения волны.
+- **Суть бага:** `ubNumEnemy` считал только *стационарных* врагов, а условие `ubNumEnemy > 0 && ubNumEnemy > ubSlots` полностью пропускало `MIN_DELAY`/`RND_DELAY`/`MIN_ENTER`/`RND_ENTER` во всех боях с мобильными врагами и во всех гарнизонных боях с <= 16 стационарными врагами.
+- **Исправление (`1ecba7c`):** ограничение темпа и размера волны применяется для всех активных тактических боёв (`if (fTactical && gTacticalStatus.Team[ENEMY_TEAM].bTeamActive)`) через `Reinforcements::ShouldDelayReinforcementWave` / `ComputeWaveBudget`, сохраняя мгновенный выход атакующих групп на 0-м ходу (`fTactical == FALSE`).
 
 ---
 
 ### Серьёзные баги (High)
 
-#### C6. Вражеские подкрепления наследуют сугубо ополченческие правила `CheckStandardConditionsForDirection()`
-- **Где:** `Strategic/MilitiaSquads.cpp:1178–1220`, вызывается из `Strategic/Reinforcement.cpp:51, 133, 148, 280` и `Strategic/Queen Command.cpp:625`
+#### C6. ⏳ Открыто (оставлено на Этап 3 — редизайн) — Вражеские подкрепления наследуют сугубо ополченческие правила `CheckStandardConditionsForDirection()`
+- **Где:** `Strategic/MilitiaSquads.cpp:1178–1220`, вызывается из `Strategic/Reinforcement.cpp` и `Strategic/Queen Command.cpp:625`
 - **Суть бага:** поскольку вражеский код использует `GenerateDirectionInfos(..., FALSE, TRUE)`, на врагов действуют ограничения стационарных гарнизонов ополчения:
   - Даже при `ALLOW_REINFORCEMENTS_ONLY_IN_CITIES = FALSE` строки 1199–1204 запрещают **любому** крупному городу и ПВО подкреплять дикий сектор или малый город (*«No! Static troops cannot reinforce Mobile troops for any reason»*). Из-за этого **вражеские гарнизоны и даже мобильные вражеские патрули в Драссене/Альме/Камбрии/Грумме/Медуне/ПВО никогда не могут помочь соседним дорогам, лесам, Сан-Моне, Эстони, Тиксе или Орте**.
   - При `ALLOW_REINFORCEMENTS_ONLY_IN_CITIES = TRUE` малые города (`!gfMilitiaAllowedInTown`) считаются не-городами для обеих сторон.
 
-#### C7. `MilitiaHelpFromAdjacentSectors()` преждевременно переселяет ополчение и оставляет «грязные» `guiDirNumber`/`gpAttackDirs`
-- **Где:** `Strategic/MilitiaSquads.cpp:1749–1802, 1923–1975`, `Strategic/Strategic Movement.cpp:1252`
-- **Суть бага:** нажатие **«Да»** в окне запроса подкрепления ополчения **немедленно** перемещает ополчение из соседних секторов в сектор боя и заполняет глобальные `guiDirNumber` и `gpAttackDirs[5][4]` — ещё **до** того, как игрок выберет в предбоевом меню «Войти в сектор», «Автобой» или «Отступить».
-- **Последствия:**
-  - Если игрок затем нажимает **«Автобой»** или **«Отступить»**, `guiDirNumber` **никогда не очищается**. При следующей загрузке *любого* тактического сектора `PrepareMilitiaForTactical()` увидит `guiDirNumber != 0` и заспавнит фантомное ополчение из старого `gpAttackDirs` на краях совершенно другого сектора!
-  - Если игрок нажал **«Отступить»**, переброшенное ополчение остаётся брошенным во вражеском секторе.
-  - Если игрок нажал **«Автобой»**, ополчение, сдвинутое диалогом, навсегда меняет прописку на сектор боя (тогда как при ответе **«Нет»** автобой всё равно введёт в бой всё соседнее ополчение через `CountAllMilitiaInFiveSectors`, но выжившие останутся в своих домашних секторах!).
+#### C7. ✅ Исправлено (`1ecba7c`) — `MilitiaHelpFromAdjacentSectors()` преждевременно переселяла ополчение и оставляла «грязные» `guiDirNumber`/`gpAttackDirs`
+- **Где:** `Strategic/MilitiaSquads.cpp:1923–1975`, `Strategic/PreBattle Interface.cpp`, `Strategic/Auto Resolve.cpp:565`
+- **Суть бага:** нажатие «Да» в диалоге подкрепления мгновенно перемещало ополчение до выбора в Pre-Battle Interface, оставляя `guiDirNumber`/`gpAttackDirs` грязными при отступлении/автобое и бросая ополчение во вражеском секторе при отступлении.
+- **Исправление (`1ecba7c`):** перенос отложен до `GoToSectorCallback()` через `ApplyPendingMilitiaHelpForTactical()`; при автобое, отступлении и чит-победе вызывается `ClearPendingMilitiaHelp()` (сбрасывает флаг и `guiDirNumber = 0`).
 
-#### C8. Перехват идущих в пути мобильных групп врага без очистки `fBetweenSectors` и `EVENT_GROUP_ARRIVAL`
-- **Где:** `Strategic/Reinforcement.cpp:249–260, 291–302`; `Strategic/Queen Command.cpp:637–644`
-- **Суть бага:** `GetEnemyGroupInSector()` ищет группы по `ubSectorX == sMapX && ubSectorY == sMapY && !fPlayer && ubGroupID`, **не проверяя `!curr->fBetweenSectors`**. Когда `DoReinforcementAsPendingEnemy` или `PrepareEnemyForSectorBattle` телепортируют такую группу в сектор боя (`ubSectorX = ubNextX = sMapX`), они не сбрасывают `fBetweenSectors` и не удаляют запланированное событие `EVENT_GROUP_ARRIVAL`.
-- **Последствия:** если группа не была уничтожена в бою (например, игрок отступил), устаревшее событие `EVENT_GROUP_ARRIVAL` сработает позже с `ubSectorX == ubNextX` и повреждённым состоянием маршрута.
+#### C8. ✅ Исправлено (`1ecba7c`) — Перехват идущих в пути мобильных групп врага без очистки `fBetweenSectors` и `EVENT_GROUP_ARRIVAL`
+- **Где:** `Strategic/Reinforcement.cpp:182–192, 246–253`; `Strategic/Queen Command.cpp:637–644`
+- **Суть бага:** `GetEnemyGroupInSector()` захватывал отряды в пути (`fBetweenSectors == TRUE`), оставляя висячее событие `EVENT_GROUP_ARRIVAL`.
+- **Исправление (`1ecba7c`):** `GetEnemyGroupInSector()` пропускает отряды в пути (`!curr->fBetweenSectors`), а проверка стационарного гарнизона в `DoReinforcementAsPendingEnemy()` считает непосредственно стационарных бойцов `SectorInfo`.
 
 ---
 
 ### Средние и мелкие баги / несогласованности
 
-| ID | Место в коде | Проблема и эффект |
-|---|---|---|
-| **M1** | `Queen Command.cpp:1544` vs `Data-User/Ja2_Options.INI:416–418` | Комментарий в INI утверждает: *«В городских секторах враг подкрепляется всегда независимо от этой опции»*, но в коде **нет исключения для городов**. Также `RADIO_OPERATOR_REINFORCEMENTS` не проверяется на старте вражеского вторжения и в автобое. |
-| **M2** | `Queen Command.cpp:607–663` | **Асимметрия атаки и обороны:** при вторжении врага все соседние мобильные группы врага мгновенно входят на 0-м ходу (в обход `TACTICAL_REINFORCEMENTS`, `RADIO_OPERATOR_REINFORCEMENTS`, `SectorJammed()` и `AllowReinforceSector`), а при атаке игрока на 0-м ходу никто не подтягивается. |
-| **M3** | `Tactical/SkillMenu.cpp:1123–1153` | Пропущены вызовы `GetPopup()->addOption(*pOption)` для пунктов **20 ополченцев** и **30 ополченцев** в тактическом меню радиста — пункты не отображаются и дают утечку двух объектов `POPUP_OPTION` при каждом открытии меню. |
-| **M4** | `Strategic/Auto Resolve.cpp:2418–2452, 4091–4094` | Ячейки врагов в автобое отсортированы по **рангам** (сначала вся Элита со всех 5 секторов), а не «сначала местные». Проверка `i >= NumEnemiesInSector(...)` пускает вражескую Элиту из подкрепления в бой без задержки, а штрафует задержкой местных Солдат и Охранников. |
-| **M5** | `Tactical/Overhead.cpp:7793–7804` | В комментарии написано `// sevenfm: disable to prevent bug with enemy appearing in sector after the battle end`, но сам код **не отключён**. Если последний враг без сознания/при смерти (`NumCapableEnemyInSector() == 0`, но `NumEnemiesInSector() > 0`), `CheckForEndOfBattle()` вызывает `AddPossiblePendingEnemiesToBattle(TRUE)` и может подтянуть подкрепления из соседнего сектора в момент победы игрока (если `RADIO_OPERATOR_REINFORCEMENTS` или трейты врагов отключены). |
-| **M6** | `MilitiaSquads.cpp:1805–1921`, `StrategicMilitiaCall.cpp:86–123` | Ручные вызовы радистом игнорируют `ALLOW_REINFORCEMENTS_ONLY_IN_CITIES`, `TACTICAL_REINFORCEMENTS` и запрет вывода городских гарнизонов в дикую местность. Стратегический вызов в незагруженный сектор (`CallMilitiaReinforcementsNoTactical`) позволяет мгновенно телепортировать гарнизоны городов по всей карте за 0 минут. |
-| **M7** | `Tactical/Soldier Init List.cpp:3054–3057` | `AddSoldierInitListMilitiaOnEdge` проверяет `if (pSoldier->bTeam == OUR_TEAM)` для установки `INCIDENT_REINFORCEMENTS_PLAYERSIDE`. Поскольку у ополчения `bTeam == MILITIA_TEAM`, каждое подкрепление ополчения записывается в историю кампании как `INCIDENT_REINFORCEMENTS_ENEMY`. |
-| **M8** | `TacticalAI/Attacks.cpp:4627–4636` | `MoreFriendsThanEnemiesInNearbysectors` вычитает подземных врагов (`NumEnemiesInAnySector(aX, aY, aZ)`) из поверхностных (`NumEnemiesInFiveSectors(aX, aY)`) в `UINT16`, уходя в беззнаковое переполнение (~65535) при `aZ > 0`. |
-| **M9** | `Reinforcement.cpp:65, 89, 130`, `Queen Command.cpp:633` | **Непоследовательная фильтрация ПВО и Омерты:** запрет ПВО-источников (`AllowReinforceSector`) работает для стационарных врагов в автобое и для всех врагов в тактике, но закомментирован для мобильных врагов в автобое (`IsGroupInARightSectorToReinforce`) и при вторжении (`PrepareEnemyForSectorBattle`), и вообще не применяется к ополчению. Исключение Омерты отсутствует в `IsGroupInARightSectorToReinforce`. |
-| **M10** | `TeamTurns.cpp:397–400` | `AddPossiblePendingEnemiesToBattle` и `AddPossiblePendingMilitiaToBattle` запускаются в конце хода **каждой команды** (Игрок, Враг, Ополчение, Гражданские, Существа), а не раз в раунд. При 3–4 активных командах `Random(RND_DELAY)` бросается 3–4 раза за раунд (и `RND_DELAY = 5` на практике превращается в ~1,3–1,7 хода вместо 5). |
-| **M11** | `Reinforcement.cpp:176–247`, `Assignments.cpp:2279–2384`, `Queen Command.cpp:1495`, `Reinforcement.h:5` | **Мёртвый код:** `ARRemoveMilitiaMan`, `ARMoveBestMilitiaManFromAdjacentSector`, `MilitiaInFiveSectorsOfRank` (нигде не вызываются, а в первых двух есть потенциально бесконечные циклы); дубликаты `CanCharacterCallMilitia` и `ExecuteStrategicMilitiaCall` в `Assignments.cpp` (не используются вместо `StrategicMilitiaCall`); `static ubPredefinedInsertionCode` в `Queen Command.cpp:1495` (всегда 255); неиспользуемый макрос `IS_ONLY_IN_CITIES`. |
+| ID | Статус | Место в коде | Проблема и эффект |
+|---|---|---|---|
+| **M1** | ⏳ Открыто (Этап 3) | `Queen Command.cpp:1544` vs `Data-User/Ja2_Options.INI:416–418` | Комментарий в INI утверждает: *«В городских секторах враг подкрепляется всегда независимо от этой опции»*, но в коде **нет исключения для городов**. Также `RADIO_OPERATOR_REINFORCEMENTS` не проверяется на старте вражеского вторжения и в автобое. |
+| **M2** | ⏳ Открыто (Этап 3) | `Queen Command.cpp:607–663` | **Асимметрия атаки и обороны:** при вторжении врага все соседние мобильные группы врага мгновенно входят на 0-м ходу (в обход `TACTICAL_REINFORCEMENTS`, `RADIO_OPERATOR_REINFORCEMENTS`, `SectorJammed()` и `AllowReinforceSector`), а при атаке игрока на 0-м ходу никто не подтягивается. |
+| **M3** | ✅ Исправлено (`1ecba7c`) | `Tactical/SkillMenu.cpp:1123–1157` | Добавлены пропущенные вызовы `GetPopup()->addOption(*pOption)` для пунктов **20 ополченцев** и **30 ополченцев** (устранена утечка памяти и пропажа пунктов меню). |
+| **M4** | ✅ Исправлено (`1ecba7c`) | `Strategic/Auto Resolve.cpp:225, 840–922, 4112` | Добавлен флаг `CELL_REINFORCEMENT` (`0x00400000`) для ячеек соседних врагов в `AssociateEnemiesWithStrategicGroups()` — задержка атаки в автобое теперь применяется к реальным подкреплениям, а не по индексу ранга. |
+| **M5** | ✅ Исправлено (`1ecba7c`) | `Tactical/Overhead.cpp:7794–7804` | `CheckForEndOfBattle()` теперь заходит в блок только при `gfPendingEnemies == TRUE`, вызывает `AddPossiblePendingEnemiesToBattle(FALSE)` и проверяет `gfPendingEnemies || NumCapableEnemyInSector() > 0`, не подтягивая соседние сектора в момент победы. |
+| **M6** | ⏳ Открыто (Этап 3) | `MilitiaSquads.cpp:1805–1921`, `StrategicMilitiaCall.cpp:86–123` | Ручные вызовы радистом игнорируют `ALLOW_REINFORCEMENTS_ONLY_IN_CITIES`, `TACTICAL_REINFORCEMENTS` и запрет вывода городских гарнизонов в дикую местность. Стратегический вызов в незагруженный сектор (`CallMilitiaReinforcementsNoTactical`) позволяет мгновенно телепортировать гарнизоны городов по всей карте за 0 минут. |
+| **M7** | ✅ Исправлено (`1ecba7c`) | `Tactical/Soldier Init List.cpp:3054–3059` | В `AddSoldierInitListMilitiaOnEdge` добавлена проверка `pSoldier->bTeam == MILITIA_TEAM` — подкрепления ополчения теперь корректно пишутся в историю кампании как `INCIDENT_REINFORCEMENTS_PLAYERSIDE`. |
+| **M8** | ✅ Исправлено (`1ecba7c`) | `TacticalAI/Attacks.cpp:4627–4646` | `MoreFriendsThanEnemiesInNearbysectors` возвращает `FALSE` под землёй (`aZ > 0`) и использует безопасное вычитание `Reinforcements::ComputeNearbyReinforcementCount(...)` без переполнения `UINT16`. |
+| **M9** | ⏳ Частично (Омерта исправлена в `1ecba7c`; ПВО — Этап 3) | `Reinforcement.cpp:65, 89, 130`, `Queen Command.cpp:633` | Несогласованность фильтра ПВО (`AllowReinforceSector`) между стационарными/мобильными врагами и ополчением оставлена на Этап 3; проверка Омерты приведена в соответствие в `IsGroupInARightSectorToReinforce` и `AssociateEnemiesWithStrategicGroups`. |
+| **M10** | ℹ️ Не подтверждено (ложная тревога) | `TeamTurns.cpp:379–453` | При проверке всех вызовов `EndTurn()` подтверждено, что `EndTurn()` вызывается **только** по окончании хода игрока (`OUR_TEAM`), тогда как ИИ-команды вызывают `EndAITurn()` (где подкрепления не тикают). Таким образом, проверка уже выполняется один раз за раунд. |
+| **M11** | ✅ Исправлено (`37fadd8`) | `Reinforcement.h/.cpp`, `Assignments.h/.cpp`, `Queen Command.cpp` | Удалён весь неиспользуемый мёртвый код (`ARRemoveMilitiaMan`, `ARMoveBestMilitiaManFromAdjacentSector`, `MilitiaInFiveSectorsOfRank`, `IS_ONLY_IN_CITIES`, дубликаты в `Assignments.cpp`, мёртвый `static ubPredefinedInsertionCode`). |
 
 ---
 
@@ -554,17 +534,18 @@ REINFORCEMENTS_ARRIVAL_AP_PERCENT = 50
 
 ---
 
-### 3. Рекомендуемый порядок внедрения (если переходить к правкам кода)
+### 3. Рекомендуемый порядок внедрения
 
-1. **Этап 1 — Чистые багфиксы (без изменения дизайна):**
-   - Исправить **C1** (`Auto Resolve.cpp:880`: `gpAR->ubSectorX, gpAR->ubSectorY`), **C2** (обрезка `ubElites`/`ubTroops`/`ubAdmins` до `MAX_AR_TEAM_SIZE` и расширение сумм до `UINT16`), **C3** (знаковая арифметика в `NumFreeMilitiaSlots`), **M3** (добавление пропущенных `addOption` в `SkillMenu.cpp`), **M4** (пометка вражеских подкреплений в автобое флагом `CELL_REINFORCEMENT` или порядок «сначала местные»), **M7** (проверка `MILITIA_TEAM` в `Soldier Init List.cpp`), **M8** (защита от `aZ > 0` в `MoreFriendsThanEnemiesInNearbysectors`), **C8** (`!fBetweenSectors` или удаление `EVENT_GROUP_ARRIVAL`), а также вычистить мёртвый код (**M11**).
-2. **Этап 2 — Починка тактических волн и предбоевого диалога:**
-   - Заменить рекурсивную `AddPossiblePendingMilitiaToBattle()` (**C4**) и сломанную проверку `ubNumEnemy > ubSlots` (**C5**) единым таймером волн, тикающим раз за раунд (**M10**).
-   - Отложить `DoMilitiaHelpFromAdjacentSectors()` до реального входа в тактику и сбрасывать `guiDirNumber` при автобое/отступлении (**C7**).
-   - Не позволять `CheckForEndOfBattle()` тянуть соседние подкрепления, когда на карте остались только умирающие враги (**M5**).
-3. **Этап 3 — Единая политика допуска и новые INI-опции:**
+1. **✅ Этап 1 — Очистка и чистые багфиксы (выполнено в `37fadd8`, `56697fc`, `1ecba7c`):**
+   - Удалён мёртвый код (**M11**), выделена тестируемая чистая логика в `Feature/Reinforcements/ReinforcementLogic.{h,cpp}` с тестами `doctest` (ASan).
+   - Исправлены **C1**, **C2**, **C3**, **C8**, **M3**, **M4**, **M7**, **M8**.
+2. **✅ Этап 2 — Починка тактических волн и предбоевого диалога (выполнено в `1ecba7c`):**
+   - Заменена рекурсивная `AddPossiblePendingMilitiaToBattle()` (**C4**) и исправлена проверка темпа волн в `AddPossiblePendingEnemiesToBattle()` (**C5**) с сохранением текущей вероятностной модели INI без изменения формата сейвов.
+   - Отложен `DoMilitiaHelpFromAdjacentSectors()` до реального входа в тактику и добавлена очистка `guiDirNumber` при автобое/отступлении (**C7**).
+   - `CheckForEndOfBattle()` больше не подтягивает соседние сектора при победе (**M5**).
+3. **⏳ Этап 3 — Единая политика допуска и новые INI-опции (оставлено на будущий редизайн):**
    - Внедрить `CanSectorReinforce(...)`, отвязав врагов от `MilitiaSquads.cpp::GenerateDirectionInfos` (**C6**, **M9**).
-   - Добавить новые INI-опции из списка выше с аккуратным маппингом старых ключей `ALLOW_REINFORCEMENTS_ONLY_IN_CITIES` и `RADIO_OPERATOR_REINFORCEMENTS` для обратной совместимости.
+   - Добавить новые INI-опции из списка выше (включая **M1**, **M2**, **M6** и опциональный таймер волн через `Feature/SaveSections/`) с аккуратным маппингом старых ключей `ALLOW_REINFORCEMENTS_ONLY_IN_CITIES` и `RADIO_OPERATOR_REINFORCEMENTS` для обратной совместимости.
 
 ---
 
