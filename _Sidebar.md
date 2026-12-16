@@ -82,6 +82,7 @@
 * [Door Interrupt Fixes](Door-Interrupt-Fixes)
 * [Архитектура I.M.P. Gear & Shop](IMP-Gear-Selection-and-Shop-Architecture)
 * [Архитектура ContainerLoot](Container-Loot-Architecture)
+* [Расширяемые сохранения (SaveSections)](Save-Sections-Architecture)
 * [Исправление зависания при загрузке сектора](Sector-Load-Corpse-Fix)
 * [Реестр исправлений и оптимизаций](Реестр-технических-исправлений-и-оптимизаций)
 
