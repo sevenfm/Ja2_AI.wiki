@@ -84,6 +84,7 @@
 * [Архитектура ContainerLoot](Container-Loot-Architecture)
 * [Расширяемые сохранения (SaveSections)](Save-Sections-Architecture)
 * [Исправление зависания при загрузке сектора](Sector-Load-Corpse-Fix)
+* [Анализ системы подкреплений (Reinforcements)](Reinforcements-System-Analysis)
 * [Реестр исправлений и оптимизаций](Реестр-технических-исправлений-и-оптимизаций)
 
 ---
