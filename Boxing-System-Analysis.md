@@ -11,6 +11,7 @@
 > [!NOTE]
 > **Статус исправлений в ветке `main`:**
 > * **`fdb28ee`** — полностью исправлены все критические, серьёзные и минорные баги **C1–C5**, **M1–M9**, **L1–L8** в C++ (без правки бинарных `.npc`, `Items.xml` и без смены `SAVE_GAME_VERSION = 151`) и синхронизирован `GameDirectory/Data/Scripts/HourlyUpdate.lua` (а также все 5 копий `HourlyUpdate.lua` в модпаке `Gamedir`: `Data`, `Data-1.13`, `Data-AV`, `Data-Bigmaps`, `Data-DSM`). Введено автоматическое восстановление живых отдохнувших боксёров при входе в D5 (`HealRestedBoxersOnSectorEntry()`), единые хелперы `IsBoxingSector()`, `ResetBoxerIDs()`, `IsLegalBoxingKnuckles()`. Из списка аудита остаётся только краевой случай **L9** (предметы, разложенные до старта боя / прямой сброс из панели инвентаря) и опциональное выделение чистой математики в `Feature/Boxing/`.
+> * **`ec72cd1`** — усилена совместимость с тотальными модами и старыми `.exe`: `HealBoxers()` и `ResetDarrenBoxingDialogueDay()` выполняются в C++ до раннего выхода `HOURLY_QUEST_LUA_ONLY` (убран вызов `HealBoxers()` из `HourlyUpdate.lua`, чтобы скрипт безопасно работал даже на старых/до-фиксовых сборках); сброс `ubLastDateSpokenTo` Даррена в `15:00` ограничен условием `CheckFact(FACT_VAN_HAUSSEN_EXPLAINED_BOXING_RULES, DARREN)`; подавление дублирующей записи `32` (`MONEY`) в `NPC.cpp` ограничено проверкой сигнатуры `087.npc` (`Rec 23: NPC_ACTION_DARREN_PAYS_PLAYER -> DARREN:32`), чтобы не затрагивать моды вроде Urban Chaos, переиспользующие профиль `87`.
 
 Связанное руководство для игроков: **[Бокс в Сан-Моне](Бокс-в-Сан-Моне)**.
 
