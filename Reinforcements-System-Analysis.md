@@ -462,12 +462,11 @@ BOOLEAN CanSectorReinforce(INT16 battleX, INT16 battleY, INT16 srcX, INT16 srcY,
 - **Отложенный `DoMilitiaHelpFromAdjacentSectors()`** до реального входа в тактику (уже исправлено в `1ecba7c` / `r3334`).
 - **Защита засад:** запрет мгновенных и автоматических подкреплений ополчения при засаде врага при сохранении ручного радиовызова в тактике (уже исправлено в `e8566b7` / `r3335`).
 - **Безопасный возврат ополчения после победы (`MILITIA_REINFORCEMENTS_RETURN_AFTER_BATTLE = TRUE`):**
-  - Запоминать исходный сектор каждого пришедшего ополченца (`ubOriginSector = SECTOR(srcX, srcY)`, `0` = местный; можно хранить в неиспользуемом байте выравнивания `SOLDIERTYPE`, чтобы сохранение/загрузка посреди боя не ломали формат сейвов и не теряли исходный сектор).
-  - При победе в секторе, **до** вызова `ResetMilitia()`:
-    1. Вызвать `TeamDropAll(MILITIA_TEAM)` в секторе боя — всё снаряжение, взятое из инвентаря сектора боя или переданное ополченцу вручную, безопасно остаётся на земле в секторе боя (ничего не теряется и не телепортируется в другой сектор, а склад исходного сектора остаётся нетронутым).
-    2. Обработать повышения (`HandleMilitiaPromotions()`) по каждому выжившему `SOLDIERTYPE`, чтобы пришедшие бойцы сохранили **новое звание после повышения**.
-    3. Вернуть каждого выжившего бойца подкрепления (уже в новом звании) из `SectorInfo[battleSector]` обратно в `SectorInfo[originSector]` (до лимита `iMaxMilitiaPerSector`; если сектор полон или занят врагом — остаются в секторе боя).
-    4. Один раз вызвать `ResetMilitia()`.
+  - Во время боя ведутся только счётчики по 4 направлениям (`uint8_t militiaSentFromDir[4][3]` — `С/В/Ю/З × Зелёные/Обычные/Ветераны` + `uint16_t nonReturningMilitia` для местного гарнизона и ручных радиовызовов) в `Feature/Reinforcements/ReinforcementState` (сохраняются при сохранении посреди боя через `SAVE_SECTION_REINFORCEMENTS` без смены версии сейва `151` и без поюнитового трекинга; обнуляются после боя).
+  - При чистой победе в секторе внутри `HandleMilitiaPromotions()` **после** повышений и **до** `ResetMilitia()`:
+    1. `Reinforcements::ComputeMilitiaReturnPlan()` вычисляет пропорциональную долю выживших для каждого соседнего направления (с учётом лимита сектора и отсутствия врагов), возвращая сначала исходные ранги (`ELITE -> REGULAR -> GREEN`), а при сдвиге рангов после повышений — добирая из старших выживших рангов.
+    2. Счётчики переносятся обратно через `StrategicRemoveMilitiaFromSector` / `StrategicAddMilitiaToSector`, после чего счётчики боя сбрасываются.
+    3. `ResetMilitia()` сначала вызывает `TeamDropAll(MILITIA_TEAM)` (всё снаряжение безопасно остаётся на земле в секторе боя, ничего не теряется и не телепортируется) и переспавнивает только оставшийся местный гарнизон.
 
 ---
 
@@ -572,9 +571,9 @@ REINFORCEMENTS_ARRIVAL_AP_PERCENT = 50
    - Заменена рекурсивная `AddPossiblePendingMilitiaToBattle()` (**C4**) и исправлена проверка темпа волн в `AddPossiblePendingEnemiesToBattle()` (**C5**) с сохранением текущей вероятностной модели INI без изменения формата сейвов.
    - Отложен `DoMilitiaHelpFromAdjacentSectors()` до реального входа в тактику и добавлена очистка `guiDirNumber` при автобое/отступлении (**C7**).
    - `CheckForEndOfBattle()` больше не подтягивает соседние сектора при победе (**M5**), исправлены баги подкреплений при засадах (**C9**).
-3. **⏳ Этап 3 — Единая политика допуска и упрощённые INI-опции (оставлено на будущий редизайн):**
-   - Внедрить `CanSectorReinforce(...)`, отвязав врагов от `MilitiaSquads.cpp::GenerateDirectionInfos` (**C6**, **M9**), с поддержкой `REINFORCEMENTS_SCOPE` (0–3 с проверкой дорог `ROAD`), `REINFORCEMENTS_FROM_SAM` и `MILITIA_REINFORCEMENTS_RESPECT_ROAMING_RESTRICTIONS`.
-   - Подключить единые INI-опции из списка выше (**M1**, **M2**, **M6**, единый таймер волн, процент ОД при выходе и опциональный возврат ополчения `MILITIA_REINFORCEMENTS_RETURN_AFTER_BATTLE`).
+3. **✅ Этап 3 — Единая политика допуска и упрощённые INI-опции (выполнено в `18f0b26` / `r3337`):**
+   - Внедрены `CanSectorReinforce(...)` и `GetReinforcingAdjacentSectors(...)`, враги и боевые подкрепления полностью отвязаны от `MilitiaSquads.cpp::GenerateDirectionInfos` (**C6**, **M9**), поддержаны `REINFORCEMENTS_SCOPE` (0–3 с проверкой дорог `ROAD`), `REINFORCEMENTS_FROM_SAM`, `REINFORCEMENTS_FROM_TOWN` и `MILITIA_REINFORCEMENTS_RESPECT_ROAMING_RESTRICTIONS`.
+   - Добавлены `Feature/Reinforcements/ReinforcementState.{h,cpp}` + `SAVE_SECTION_REINFORCEMENTS` (без поломки формата сейвов), детерминированные таймеры волн на бой, масштабирование ОД при появлении в `BeginTeamTurn` (`REINFORCEMENTS_ARRIVAL_AP_PERCENT`), разделение стратегических атак несколькими группами и подкреплений на 0-м ходу (`BATTLE_START_ENEMY_REINFORCEMENTS` 0/1/2), опция `ENEMY_RADIO_OPERATOR_REINFORCEMENTS` (0/1/2) в волнах и индикаторе `[N]`, учёт отказа «Нет» в автобое и счётчиковый возврат ополчения `MILITIA_REINFORCEMENTS_RETURN_AFTER_BATTLE` (**M1**, **M2**, **M6**). Базовый `Data-1.13\Ja2_Options.INI` обновлён, пройдены 133/133 ASan-теста `doctest` и сборка `Debug`/`Release`/`MapEditor`.
 
 ---
 
