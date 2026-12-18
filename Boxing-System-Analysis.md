@@ -13,6 +13,7 @@
 > * **`fdb28ee`** — полностью исправлены все критические, серьёзные и минорные баги **C1–C5**, **M1–M9**, **L1–L8** в C++ (без правки бинарных `.npc`, `Items.xml` и без смены `SAVE_GAME_VERSION = 151`) и синхронизирован `GameDirectory/Data/Scripts/HourlyUpdate.lua` (а также все 5 копий `HourlyUpdate.lua` в модпаке `Gamedir`: `Data`, `Data-1.13`, `Data-AV`, `Data-Bigmaps`, `Data-DSM`). Введено автоматическое восстановление живых отдохнувших боксёров при входе в D5 (`HealRestedBoxersOnSectorEntry()`), единые хелперы `IsBoxingSector()`, `ResetBoxerIDs()`, `IsLegalBoxingKnuckles()`. Из списка аудита остаётся только краевой случай **L9** (предметы, разложенные до старта боя / прямой сброс из панели инвентаря) и опциональное выделение чистой математики в `Feature/Boxing/`.
 > * **`ec72cd1`** — усилена совместимость с тотальными модами и старыми `.exe`: `HealBoxers()` и `ResetDarrenBoxingDialogueDay()` выполняются в C++ до раннего выхода `HOURLY_QUEST_LUA_ONLY` (убран вызов `HealBoxers()` из `HourlyUpdate.lua`, чтобы скрипт безопасно работал даже на старых/до-фиксовых сборках); сброс `ubLastDateSpokenTo` Даррена в `15:00` ограничен условием `CheckFact(FACT_VAN_HAUSSEN_EXPLAINED_BOXING_RULES, DARREN)`; подавление дублирующей записи `32` (`MONEY`) в `NPC.cpp` ограничено проверкой сигнатуры `087.npc` (`Rec 23: NPC_ACTION_DARREN_PAYS_PLAYER -> DARREN:32`), чтобы не затрагивать моды вроде Urban Chaos, переиспользующие профиль `87`.
 > * **`04918f6`** — унифицировано постепенное восстановление здоровья боксёров на уровне **`Random(2)` HP/час** (`0–1` HP/час, в среднем `~12` HP/сутки) как при загруженном D5 (`HealBoxers()`), так и при выгруженном секторе (`NewWayOfLoadingCiviliansFromTempFile()` в `Tactical/Enemy Soldier Save.cpp` через `IsBoxerGridNo()` + `CalcOfflineBoxerHealing()` вместо прежних `+4` HP/час); удалено мгновенное лечение на входе `HealRestedBoxersOnSectorEntry()`, так что реальное время простоя каждого боксёра индивидуально зависит от тяжести полученных им в бою травм.
+> * **`8effdb2`** — вызов `CheckOnBoxers()` перенесён в `HealBoxers()` (чтобы раненые боксёры в D5 лечились каждый час даже без предварительного разговора с Дарреном), а избыточный хак `if (ubNPC == DARREN) CheckOnBoxers();` и лишний `#include "Boxing.h"` удалены из `TacticalAI/NPC.cpp`.
 
 Связанное руководство для игроков: **[Бокс в Сан-Моне](Бокс-в-Сан-Моне)**.
 
@@ -68,8 +69,8 @@ stateDiagram-v2
 
 **Полная цепочка событий:**
 
-1. **Инициация разговора с Дарреном (`NPC.cpp:1977-2031`):**
-   * При любом разговоре с Дарреном вызывается `CheckOnBoxers()` (`NPC.cpp:1979`, хак sevenfm).
+1. **Инициация разговора с Дарреном (`NPC.cpp:1985-2025`):**
+   * При проверке фактов бокса (`FACT_NO_CLUB_FIGHTING_ALLOWED`, `FACT_NO_BOXERS_AVAILABLE`, `FACT_ANOTHER_FIGHT_POSSIBLE`), запуске боя (`NPC_ACTION_START_BOXING_MATCH`) и в `HealBoxers()` вызывается `CheckOnBoxers()` *(старый избыточный хак `if (ubNPC == DARREN) CheckOnBoxers();` в `NPC.cpp` удалён в `8effdb2`)*.
    * Если `FACT_VAN_HAUSSEN_EXPLAINED_BOXING_RULES` (`281`) ещё `FALSE`, принудительно сбрасывается `QUOTE_FLAG_SAID` у записи `11` (`NPC.cpp:1993`).
    * **Первый визит** (или повторный, пока `FACT 281 == FALSE`): дружелюбный/прямой подход попадает в **Rec 11** (`quote 15-16`, `factF=230`, `action=135 = NPC_ACTION_DARREN_REQUESTOR`).
    * **Последующие дни** (когда `FACT 281 == TRUE` и `Rec 11` уже стерта флагом `QUOTE_FLAG_ERASE_ONCE_SAID`): при подходе на новый день (`uiDay > ubLastDateSpokenTo`) должна срабатывать `APPROACH_SPECIAL_INITIAL_QUOTE` → **Rec 28** (`quote 35`, `factT=281`, `factF=230`, `action=135`). *(Сломано багом **C1**!)*
@@ -118,7 +119,7 @@ stateDiagram-v2
 
 #### Привязка (`CheckOnBoxers` / `ResetBoxers`)
 * При входе в D5 (`Data-1.13/Scripts/strategicmap.lua:186` → `ResetBoxers()` в `LuaInitNPCs.cpp:10501`, а в C++ без Lua — `Strategic/strategicmap.cpp:2831`) массив `gubBoxerID[0..2]` сбрасывается в `NOBODY` (при этом `gfBoxerFought[]` сохраняется!).
-* При обращении к Даррену, проверке `BoxerAvailable()` / `BoxersAvailable()` или запуске боя вызывается `CheckOnBoxers()` (`Boxing.cpp:336-367`), который для каждого `gubBoxerID[i] == NOBODY` берёт `WhoIsThere2(gsBoxerGridNo[i], 0)` и проверяет `FindObjClass(pSoldier, IC_WEAPON) == NO_SLOT && IS_MERC_BODY_TYPE(pSoldier)`. *(Так как `IC_PUNCH` не входит в маску `IC_WEAPON`, кастет не ломает распознавание, но отсутствие проверки `bTeam == CIV_TEAM` допускает ложную привязку безоружного PC — см. **L4**.)*
+* При проверке `BoxerAvailable()` / `BoxersAvailable()`, запуске боя (`NPC_ACTION_START_BOXING_MATCH`) и в `HealBoxers()` вызывается `CheckOnBoxers()` (`Boxing.cpp:411-451`), который для каждого `gubBoxerID[i] == NOBODY` в D5 берёт `WhoIsThere2(gsBoxerGridNo[i], 0)` и проверяет `bTeam == CIV_TEAM && ubProfile == NO_PROFILE && FindObjClass(pSoldier, IC_WEAPON) == NO_SLOT && IS_MERC_BODY_TYPE(pSoldier)`. *(Так как `IC_PUNCH` не входит в маску `IC_WEAPON`, кастет не ломает распознавание.)*
 
 #### Прогрессия при повторных циклах (`gubBoxersRests`)
 * В `PickABoxer()` (`Boxing.cpp:413-416`): `bStrength`, `bDexterity`, `bAgility`, `bLifeMax` увеличиваются на `gubBoxersRests * 5` (с ограничением `min(100, ...)`). *(Из-за кумулятивности и несинхронного `bLife` это содержит баг **M5**.)*
