@@ -26,7 +26,7 @@
 | Файл | Назначение | Всего активных параметров | Новых / специфичных в +AI | Основные секции |
 | --- | --- | :---: | :---: | --- |
 | `Ja2.ini` | Параметры запуска, графика, выбор профиля VFS и таймер | Зависит от профиля | — | Настройки запуска, экрана и VFS |
-| `Ja2_Options.INI` | Главный конфигуратор правил боя, тактики, стратегии, ИИ, экономики и интерфейса | 754 | 234 | `[Extended Options]`, `[Tactical container loot]`, `[Tactical Fortification Settings]`, `[Tactical Gameplay Settings]`, `[Tactical Interface Settings]`, `[Strategic Enemy AI Settings]`, `[Strategic Gameplay Settings]`, `[Tactical Difficulty Settings]`, `[Recruitment Settings]`, `[Tactical Tooltip Settings]`, `[Financial Settings]`, `[Tactical Suppression Fire Settings]`, `[Strategic Assignment Settings]`, `[Tactical Vision Settings]`, `[Strategic Progress Settings]`, `[Tactical Weather Settings]`, `[Militia Strength Settings]`, `[Clock Settings]`, `[Mobile Militia Training Settings]`, `[Mobile Militia Movement Settings]` и др. |
+| `Ja2_Options.INI` | Главный конфигуратор правил боя, тактики, стратегии, ИИ, экономики и интерфейса | 754 | 234 | `[Extended Options]`, `[Tactical AI]`, `[Tactical container loot]`, `[Tactical Fortification Settings]`, `[Tactical Gameplay Settings]`, `[Tactical Interface Settings]`, `[Strategic Enemy AI Settings]`, `[Strategic Gameplay Settings]`, `[Tactical Difficulty Settings]`, `[Recruitment Settings]`, `[Tactical Tooltip Settings]`, `[Financial Settings]`, `[Tactical Suppression Fire Settings]`, `[Strategic Assignment Settings]`, `[Tactical Vision Settings]`, `[Strategic Progress Settings]`, `[Tactical Weather Settings]`, `[Militia Strength Settings]`, `[Clock Settings]`, `[Mobile Militia Training Settings]`, `[Mobile Militia Movement Settings]` и др. |
 | `Skills_Settings.INI` | Баланс и модификаторы всех навыков системы STOMP и ролей поддержки | 267 | 40 | `[Generic Traits Settings]`, `[Radio Operator]`, `[Martial Arts]`, `[Doctor]`, `[Squadleader]`, `[Technician]`, `[Throwing]`, `[Snitch]`, `[Ranger]`, `[Scouting]`, `[Melee]`, `[Gunslinger]`, `[Heavy Weapons]`, `[Sniper]`, `[Ambidextrous]`, `[Covert Ops]` и др. |
 | `APBPConstants.ini` | Затраты очков действия (AP) и энергии/дыхания (BP) на все действия | 197 | 2 | `[APConstants]`, `[BPConstants]` |
 | `Item_Settings.ini` | Модификаторы параметров оружия, брони, взрывчатки и энергопотребления снаряжения | 164 | 5 | `[Weapon Settings]`, `[Explosives Settings]`, `[Energy Settings]`, `[Armor Settings]`, `[Common Settings]`, `[Misc Settings]` |
@@ -192,6 +192,12 @@
 | `LOOT_MAX_ITEM_COOLNESS_BONUS` | `2.0` | `0.0..10.0` | Дополнительный допуск к максимальной крутизне выпадающих предметов сверх расчетного уровня (tier) сектора. |
 | `LOOT_MONEY_PROGRESS_SCALE` | `0.5` | `0.0..10.0` | Коэффициент роста сумм процедурно генерируемых наличных денег по мере прогресса кампании. |
 | `LOOT_EMPTY_CHANCE_SCALE` | `1.0` | `0.0..10.0` | Глобальный множитель базовой вероятности пустого контейнера (`<EMPTY_CHANCE>` из `EnvironmentLoot.xml`). |
+
+#### Секция `[Tactical AI]` — настройки тактического ИИ
+
+| Параметр | По умолчанию | Диапазон | Описание |
+| --- | :---: | :---: | --- |
+| `RESTRICTED_ROAMING_RANGE` | `TRUE` | `TRUE` / `FALSE` | Включает ограничение дальности перемещения (`RoamingRange`) солдат ИИ по тревоге в зависимости от приказа (`ONGUARD`, `CLOSEPATROL`, `POINTPATROL`, `RNDPTPATROL`, `FARPATROL`, `ONCALL`) и участия в бою. При `FALSE` все бойцы ИИ по тревоге (кроме `STATIONARY`) получают максимальную дальность `MAX_ROAMING_RANGE` (отсутствие секции или ключа в INI не выводит предупреждение при запуске). |
 
 #### Секции `[Tactical Gameplay Settings]`, `[Graphics Settings]` и прочие тактические секции
 
