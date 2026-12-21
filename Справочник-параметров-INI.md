@@ -26,7 +26,7 @@
 | Файл | Назначение | Всего активных параметров | Новых / специфичных в +AI | Основные секции |
 | --- | --- | :---: | :---: | --- |
 | `Ja2.ini` | Параметры запуска, графика, выбор профиля VFS и таймер | Зависит от профиля | — | Настройки запуска, экрана и VFS |
-| `Ja2_Options.INI` | Главный конфигуратор правил боя, тактики, стратегии, ИИ, экономики и интерфейса | 754 | 234 | `[Extended Options]`, `[Tactical AI]`, `[Tactical container loot]`, `[Tactical Fortification Settings]`, `[Tactical Gameplay Settings]`, `[Tactical Interface Settings]`, `[Strategic Enemy AI Settings]`, `[Strategic Gameplay Settings]`, `[Tactical Difficulty Settings]`, `[Recruitment Settings]`, `[Tactical Tooltip Settings]`, `[Financial Settings]`, `[Tactical Suppression Fire Settings]`, `[Strategic Assignment Settings]`, `[Tactical Vision Settings]`, `[Strategic Progress Settings]`, `[Tactical Weather Settings]`, `[Militia Strength Settings]`, `[Clock Settings]`, `[Mobile Militia Training Settings]`, `[Mobile Militia Movement Settings]` и др. |
+| `Ja2_Options.INI` | Главный конфигуратор правил боя, тактики, стратегии, ИИ, экономики и интерфейса | 754 | 234 | `[Extended Options]`, `[Tactical AI]`, `[Reinforcements Settings]`, `[Tactical container loot]`, `[Tactical Fortification Settings]`, `[Tactical Gameplay Settings]`, `[Tactical Interface Settings]`, `[Strategic Enemy AI Settings]`, `[Strategic Gameplay Settings]`, `[Tactical Difficulty Settings]`, `[Recruitment Settings]`, `[Tactical Tooltip Settings]`, `[Financial Settings]`, `[Tactical Suppression Fire Settings]`, `[Strategic Assignment Settings]`, `[Tactical Vision Settings]`, `[Strategic Progress Settings]`, `[Tactical Weather Settings]`, `[Militia Strength Settings]`, `[Clock Settings]`, `[Mobile Militia Training Settings]`, `[Mobile Militia Movement Settings]` и др. |
 | `Skills_Settings.INI` | Баланс и модификаторы всех навыков системы STOMP и ролей поддержки | 267 | 40 | `[Generic Traits Settings]`, `[Radio Operator]`, `[Martial Arts]`, `[Doctor]`, `[Squadleader]`, `[Technician]`, `[Throwing]`, `[Snitch]`, `[Ranger]`, `[Scouting]`, `[Melee]`, `[Gunslinger]`, `[Heavy Weapons]`, `[Sniper]`, `[Ambidextrous]`, `[Covert Ops]` и др. |
 | `APBPConstants.ini` | Затраты очков действия (AP) и энергии/дыхания (BP) на все действия | 197 | 2 | `[APConstants]`, `[BPConstants]` |
 | `Item_Settings.ini` | Модификаторы параметров оружия, брони, взрывчатки и энергопотребления снаряжения | 164 | 5 | `[Weapon Settings]`, `[Explosives Settings]`, `[Energy Settings]`, `[Armor Settings]`, `[Common Settings]`, `[Misc Settings]` |
@@ -93,8 +93,8 @@
 | --- | :---: | :---: | --- |
 | `UPDATE_GARRISON_ADMINS` | `TRUE` | `TRUE` / `FALSE` | Постепенно повышает «желторубашечников» (административные войска) в гарнизонах до регулярных солдат по мере роста прогресса. |
 | `UPDATE_PATROL_ADMINS` | `TRUE` | `TRUE` / `FALSE` | Постепенно заменяет административные войска в патрулях на регулярных бойцов по мере роста прогресса. |
-| `TACTICAL_REINFORCEMENTS` | `TRUE` | `TRUE` / `FALSE` | Включает тактическую механику вызова подкреплений прямо во время боя в секторе. |
-| `RADIO_OPERATOR_REINFORCEMENTS` | `TRUE` | `TRUE` / `FALSE` | Противник может вызывать подкрепления только при наличии радиста в отряде (в городских секторах подкрепления прибывают всегда независимо от опции). |
+| `TACTICAL_REINFORCEMENTS` | `TRUE` | `TRUE` / `FALSE` | *(Перенесено в секцию `[Reinforcements Settings]`)* Включает тактические волны подкреплений во время боя (см. [Система подкреплений](Система-подкреплений)). |
+| `RADIO_OPERATOR_REINFORCEMENTS` | `TRUE` | `TRUE` / `FALSE` | *(Заменено на `ENEMY_RADIO_OPERATOR_REINFORCEMENTS` в `[Reinforcements Settings]`)* Требование наличия живого радиста противника для вызова тактических подкреплений (`0` — не нужен, `1` — вне городов, `2` — везде; см. [Система подкреплений](Система-подкреплений)). |
 | `EXTRA_ITEMS` | `TRUE` | `TRUE` / `FALSE` | Выдает бойцам противника дополнительное тактическое снаряжение (гранаты, дым, осветительные ракеты, оптику и т. п.). |
 | `RANDOM_INTERRUPTS` | `FALSE` | `TRUE` / `FALSE` | Включает вероятностный розыгрыш победителя перехвата в классической системе (OIS) вместо строгого детерминированного сравнения уровней перехвата. |
 | `RANDOMIZE_NOISE_LOCATION` | `TRUE` | `TRUE` / `FALSE` | Добавляет небольшую погрешность к определяемым координатам источника звука. |
@@ -198,6 +198,27 @@
 | Параметр | По умолчанию | Диапазон | Описание |
 | --- | :---: | :---: | --- |
 | `RESTRICTED_ROAMING_RANGE` | `TRUE` | `TRUE` / `FALSE` | Включает ограничение дальности перемещения (`RoamingRange`) солдат ИИ по тревоге в зависимости от приказа (`ONGUARD`, `CLOSEPATROL`, `POINTPATROL`, `RNDPTPATROL`, `FARPATROL`, `ONCALL`) и участия в бою. При `FALSE` все бойцы ИИ по тревоге (кроме `STATIONARY`) получают максимальную дальность `MAX_ROAMING_RANGE` (отсутствие секции или ключа в INI не выводит предупреждение при запуске). |
+| `DEFENSIVE_TOWN_GARRISON` | `TRUE` | `TRUE` / `FALSE` | Определяет, применяется ли оборонительная тактика гарнизона (`GarrisonDefense`) по умолчанию для защитников городских секторов (кроме приказа `SEEKENEMY`) и баз ПВО при `<GarrisonAI>0</GarrisonAI>` в `SectorNames.xml` (отсутствие секции или ключа в INI не выводит предупреждение при запуске). Подробнее см. [AI: оборона гарнизонов, тактическое позиционирование и дальность роуминга](AI-гарнизоны-позиционирование-и-роуминг). |
+
+#### Секция `[Reinforcements Settings]` — единая система подкреплений (`r3337+`)
+
+| Параметр | По умолчанию | Диапазон | Описание |
+| --- | :---: | :---: | --- |
+| `REINFORCEMENTS_SCOPE` | `2` | `0..3` | Зона действия подкреплений (единая для врага и ополчения): `0` — выкл, `1` — Город/ПВО ↔ Город/ПВО, `2` — Город/ПВО + любые переходы по дорогам, `3` — любые проходимые соседние сектора. |
+| `REINFORCEMENTS_FROM_SAM` | `FALSE` | `TRUE` / `FALSE` | Разрешает статическим гарнизонам баз ПВО покидать сектор ПВО для подкрепления соседнего сектора. |
+| `REINFORCEMENTS_FROM_TOWN` | `FALSE` | `TRUE` / `FALSE` | Разрешает городским гарнизонам выходить из зоны Город/ПВО в дикую местность (не блокирует Город ↔ Город и Город → ПВО). |
+| `AUTORESOLVE_REINFORCEMENTS` | `TRUE` | `TRUE` / `FALSE` | Разрешает подкрепления из соседних секторов в автобое. |
+| `TACTICAL_REINFORCEMENTS` | `TRUE` | `TRUE` / `FALSE` | Разрешает тактические волны подкреплений во время боя (отсутствие ключа не выводит предупреждение). |
+| `MIN_DELAY_REINFORCEMENTS` / `RND_DELAY_REINFORCEMENTS` | `3` / `4` | `0..100` | Базовая и случайная задержка (в ходах) между волнами подкреплений (первая волна: `MIN + Random(RND + 1)`, следующие: `1 + Random(RND + 1)`). |
+| `MIN_ENTER_REINFORCEMENTS` / `RND_ENTER_REINFORCEMENTS` | `4` / `4` | `1..64` / `0..64` | Базовый и случайный размер одной волны подкреплений (`MIN + Random(RND + 1)` бойцов). |
+| `REINFORCEMENTS_ARRIVAL_AP_PERCENT` | `50` | `0..100` | Процент очков действия, с которым подкрепления выходят на карту в ход прибытия (`0` — заморожены, `50` — половина ОД, `100` — полный запас). |
+| `MIN_ENEMY_GARRISON_REMAINING` / `MIN_MILITIA_GARRISON_REMAINING` | `12` / `0` | `0..64` | Минимальный остаток статического гарнизона, который должен оставаться в соседнем секторе. |
+| `BATTLE_START_ENEMY_REINFORCEMENTS` | `1` | `0..2` | Выход соседних мобильных групп врага на 0-м ходу боя: `0` — никогда, `1` — только при вторжении врага в сектор игрока, `2` — при вторжении и при атаке игрока (в засадах отключено). |
+| `ENEMY_RADIO_OPERATOR_REINFORCEMENTS` | `1` | `0..2` | Требование живого радиста врага для вызова волн: `0` — не требуется, `1` — требуется вне городов, `2` — требуется везде (радиоглушение блокирует волны всегда). |
+| `RADIO_CALL_IGNORE_SCOPE` | `FALSE` | `TRUE` / `FALSE` | Разрешает радисту игрока вручную вызывать ополчение в обход `REINFORCEMENTS_SCOPE`, `REINFORCEMENTS_FROM_SAM` и `REINFORCEMENTS_FROM_TOWN`. |
+| `ALLOW_STRATEGIC_RADIO_MILITIA_CALL` | `TRUE` | `TRUE` / `FALSE` | Разрешает радисту игрока перебрасывать ополчение между незагруженными секторами на стратегической карте. |
+| `MILITIA_REINFORCEMENTS_RESPECT_ROAMING_RESTRICTIONS` | `TRUE` | `TRUE` / `FALSE` | При `RESTRICT_ROAMING = TRUE` обязывает автоматические подкрепления ополчения в дикой местности соблюдать ограничения секторов (красный/жёлтый). |
+| `MILITIA_REINFORCEMENTS_RETURN_AFTER_BATTLE` | `FALSE` | `TRUE` / `FALSE` | При `TRUE` выжившие автоматические/предбоевые тактические подкрепления ополчения возвращаются в исходные сектора после победы (подробнее см. [Система подкреплений](Система-подкреплений)). |
 
 #### Секции `[Tactical Gameplay Settings]`, `[Graphics Settings]` и прочие тактические секции
 
@@ -279,7 +300,7 @@
 
 | Секция | Параметр | По умолчанию | Диапазон | Описание |
 | --- | --- | :---: | :---: | --- |
-| `[Strategic Gameplay Settings]` | `ALLOW_REINFORCEMENTS` | `TRUE` | `TRUE` / `FALSE` | Разрешает прибытие подкреплений противника и ополчения из смежных секторов. |
+| `[Strategic Gameplay Settings]` | `ALLOW_REINFORCEMENTS` | `TRUE` | `TRUE` / `FALSE` | *(Заменено секцией `[Reinforcements Settings]`)* В актуальных сборках (`r3337+`) подкрепления настраиваются единой секцией `[Reinforcements Settings]` (см. [Система подкреплений](Система-подкреплений)). |
 | `[Strategic Gameplay Settings]` | `DIRT_SYSTEM` | `FALSE` | `TRUE` / `FALSE` | Включает систему загрязнения оружия при стрельбе и нахождении в бою, повышающую риск заклинивания. |
 | `[Strategic Gameplay Settings]` | `FULL_REPAIR_CLEANS_GUN` | `FALSE` | `TRUE` / `FALSE` | При `TRUE` ремонт оружия до максимально возможного состояния одновременно очищает его от грязи (у торговцев-оружейников чистка происходит всегда). |
 | `[Strategic Gameplay Settings]` | `SECTOR_DIRT_DIVIDER` | `700` | `1..100000` | Делитель пассивного загрязнения оружия каждый ход (равного загрязнению одного выстрела, деленному на это число). |
