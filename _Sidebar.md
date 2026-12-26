@@ -82,6 +82,7 @@
 * [Звук: NWSS, реплики и эмбиент](Звуковые-системы-NWSS-реплики-и-эмбиент)
 * [Скриптинг на Lua 5.1.5](Скриптинг-Lua-руководство-мододела)
 * [Модификация квеста жуков](Модификация-квеста-жуков)
+* [Поддержка кампаний (CampaignMod)](Поддержка-кампаний-и-модов-CampaignMod)
 
 ---
 
@@ -92,6 +93,7 @@
 * [Архитектура ContainerLoot](Container-Loot-Architecture)
 * [Архитектура InteractiveActions](Архитектура-интерактивных-объектов)
 * [Расширяемые сохранения (SaveSections)](Save-Sections-Architecture)
+* [Архитектура кампаний (CampaignMod)](Архитектура-поддержки-кампаний-CampaignMod)
 * [Исправление зависания при загрузке сектора](Sector-Load-Corpse-Fix)
 * [Анализ системы подкреплений (Reinforcements)](Reinforcements-System-Analysis)
 * [Анализ системы бокса (Boxing)](Boxing-System-Analysis)
